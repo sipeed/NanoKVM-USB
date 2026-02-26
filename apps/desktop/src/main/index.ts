@@ -1,5 +1,5 @@
 import { join } from 'path'
-import { electronApp, is, optimizer } from '@electron-toolkit/utils'
+import { electronApp, is } from '@electron-toolkit/utils'
 import { app, BrowserWindow, session, shell } from 'electron'
 import log from 'electron-log/main'
 
@@ -29,8 +29,9 @@ function createWindow(): void {
   })
 
   mainWindow.on('ready-to-show', () => {
-    mainWindow.maximize()
     mainWindow.show()
+    if (!is.dev) mainWindow.removeMenu()
+    mainWindow.maximize()
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -59,10 +60,6 @@ app.whenReady().then(() => {
       'keyboardLock'
     ]
     callback(allowedPermissions.includes(permission))
-  })
-
-  app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
   })
 
   events.registerApp()
