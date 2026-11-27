@@ -1,7 +1,6 @@
-import { useState } from 'react'
-
 import { Kbd, KbdGroup } from '@/components/ui/kbd.tsx'
-import { KeyboardReport } from '@/libs/keyboard/keyboard.ts'
+import { releaseShortcutLock, tryAcquireShortcutLock } from '@/libs/keyboard/shortcut-lock.ts'
+import { sendShortcutSequence } from '@/libs/keyboard/shortcut-sequence.ts'
 import { getDevice } from '@/services'
 
 import type { Shortcut as ShortcutInterface } from './types.ts'
@@ -11,31 +10,22 @@ type ShortcutProps = {
 }
 
 export const Shortcut = ({ shortcut }: ShortcutProps) => {
-  const [isLoading, setIsLoading] = useState(false)
-
   async function handleClick(): Promise<void> {
-    if (isLoading) return
-    setIsLoading(true)
+    if (!tryAcquireShortcutLock()) return
 
     try {
       await sendShortcut()
     } catch (err) {
       console.log(err)
     } finally {
-      setIsLoading(false)
+      releaseShortcutLock()
     }
   }
 
   async function sendShortcut(): Promise<void> {
-    const keyboard = new KeyboardReport()
-
-    for (const key of shortcut.keys) {
-      const report = keyboard.keyDown(key.code)
-      await getDevice().sendKeyboardData(report)
-    }
-
-    const report = keyboard.reset()
-    await getDevice().sendKeyboardData(report)
+    await sendShortcutSequence(shortcut.keys, {
+      send: (report) => getDevice().sendKeyboardData(report)
+    })
   }
 
   return (

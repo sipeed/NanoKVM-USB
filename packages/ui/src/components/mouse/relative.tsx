@@ -148,7 +148,12 @@ export const Relative = () => {
         break
     }
 
-    await getDevice().sendMouseData([0x01, ...report])
+    try {
+      await getDevice().sendMouseData([0x01, ...report])
+    } catch (err) {
+      // 设备断开后串口写入会失败；鼠标事件是尽力而为，避免 unhandled rejection
+      console.log(err)
+    }
 
     mouseJiggler.moveEventCallback()
   }

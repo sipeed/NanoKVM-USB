@@ -136,20 +136,24 @@ export const Keyboard = () => {
 
     // Release all keys
     async function releaseKeys(): Promise<void> {
-      for (const code of pressedKeys.current) {
-        await handleKeyEvent({ type: 'keyup', code })
+      try {
+        for (const code of pressedKeys.current) {
+          await handleKeyEvent({ type: 'keyup', code })
+        }
+
+        await getDevice().sendKeyboardData(keyboardRef.current.reset())
+      } catch (err) {
+        // 设备断开后串口写入会失败；这里只是清理，不应产生 unhandled rejection
+        console.log(err)
+      } finally {
+        pressedKeys.current.clear()
+
+        // Reset AltGr state
+        if (altGrState.current) {
+          altGrState.current.active = false
+          altGrState.current.ctrlLeftTimestamp = 0
+        }
       }
-
-      pressedKeys.current.clear()
-
-      // Reset AltGr state
-      if (altGrState.current) {
-        altGrState.current.active = false
-        altGrState.current.ctrlLeftTimestamp = 0
-      }
-
-      const report = keyboardRef.current.reset()
-      await getDevice().sendKeyboardData(report)
     }
 
     return () => {
@@ -195,7 +199,13 @@ export const Keyboard = () => {
   async function handleKeyEvent(event: { type: 'keydown' | 'keyup'; code: string }): Promise<void> {
     const kb = keyboardRef.current
     const report = event.type === 'keydown' ? kb.keyDown(event.code) : kb.keyUp(event.code)
-    await getDevice().sendKeyboardData(report)
+
+    try {
+      await getDevice().sendKeyboardData(report)
+    } catch (err) {
+      // 设备断开后串口写入会失败；按键是尽力而为，避免 unhandled rejection
+      console.log(err)
+    }
   }
 
   return <></>

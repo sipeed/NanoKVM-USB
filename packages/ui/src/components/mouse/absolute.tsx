@@ -163,7 +163,12 @@ export const Absolute = () => {
         break
     }
 
-    await getDevice().sendMouseData([0x02, ...report])
+    try {
+      await getDevice().sendMouseData([0x02, ...report])
+    } catch (err) {
+      // 设备断开后串口写入会失败；鼠标事件是尽力而为，避免 unhandled rejection
+      console.log(err)
+    }
 
     mouseJiggler.moveEventCallback()
   }
