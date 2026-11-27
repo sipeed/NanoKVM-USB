@@ -78,7 +78,12 @@ export const VirtualKeyboard = ({ isBigScreen }: KeyboardProps) => {
     const kb = keyboardRef.current
     const report = event.type === 'keydown' ? kb.keyDown(code) : kb.keyUp(code)
 
-    await getDevice().sendKeyboardData(report)
+    try {
+      await getDevice().sendKeyboardData(report)
+    } catch (err) {
+      // 设备断开后串口写入会失败；虚拟键盘按键是尽力而为，避免 unhandled rejection
+      console.log(err)
+    }
   }
 
   function getButtonTheme(): KeyboardButtonTheme[] {

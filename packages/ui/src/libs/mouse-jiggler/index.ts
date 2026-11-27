@@ -47,8 +47,13 @@ class MouseJiggler {
     const report1 = this.mouseReport.buildReport(10, 10, 0)
     const report2 = this.mouseReport.buildReport(-10, -10, 0)
 
-    await getDevice().sendMouseData([0x01, ...report1])
-    await getDevice().sendMouseData([0x01, ...report2])
+    try {
+      await getDevice().sendMouseData([0x01, ...report1])
+      await getDevice().sendMouseData([0x01, ...report2])
+    } catch (err) {
+      // 设备断开后串口写入会失败；抖动由定时器触发，避免 unhandled rejection
+      console.log(err)
+    }
   }
 }
 
