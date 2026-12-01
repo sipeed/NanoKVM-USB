@@ -8,7 +8,7 @@ export const resolutionAtom = atom<Resolution>({
   height: 1080
 })
 
-export const videoScaleAtom = atom<number>(1.0)
+export const videoScaleAtom = atom<number>(storage.getVideoScale() ?? 1.0)
 
 export const videoRotationAtom = atom<Rotation>(storage.getVideoRotation() ?? 0)
 
