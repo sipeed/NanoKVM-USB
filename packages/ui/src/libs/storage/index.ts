@@ -1,3 +1,5 @@
+import type { SerialPortRecord } from '@nanokvm/core'
+
 import type { Resolution, Rotation } from '@/types'
 
 const LANGUAGE_KEY = 'nanokvm-usb-language'
@@ -102,12 +104,55 @@ export function setVideoRotation(rotation: Rotation): void {
   localStorage.setItem(VIDEO_ROTATION_KEY, String(rotation))
 }
 
-export function getSerialPort(): string | null {
-  return localStorage.getItem(SERIAL_PORT_KEY)
+/**
+ * 读取上次使用的串口。
+ *
+ * 旧版本桌面端直接存裸路径字符串，早期浏览器版本存 `{ vendorId, productId }`；这里统一
+ * 迁移成 `SerialPortRecord`，写入端只用新格式。
+ */
+export function getSerialPort(): SerialPortRecord | null {
+  const raw = localStorage.getItem(SERIAL_PORT_KEY)
+  if (!raw) return null
+
+  try {
+    const parsed = window.JSON.parse(raw) as unknown
+
+    if (typeof parsed === 'string') {
+      return parsed ? { path: parsed } : null
+    }
+
+    if (parsed && typeof parsed === 'object') {
+      const data = parsed as Record<string, unknown>
+      const record: SerialPortRecord = {}
+
+      if (typeof data.path === 'string' && data.path) {
+        record.path = data.path
+      }
+
+      // 兼容早期浏览器版本使用的 vendorId/productId 字段名
+      const vendorId = data.usbVendorId ?? data.vendorId
+      const productId = data.usbProductId ?? data.productId
+
+      if (typeof vendorId === 'number') {
+        record.usbVendorId = vendorId
+      }
+      if (typeof productId === 'number') {
+        record.usbProductId = productId
+      }
+
+      if (record.path || record.usbVendorId != null) {
+        return record
+      }
+    }
+  } catch {
+    // 旧版本桌面端存的是裸路径字符串，落到下面的兼容分支
+  }
+
+  return { path: raw }
 }
 
-export function setSerialPort(port: string): void {
-  localStorage.setItem(SERIAL_PORT_KEY, port)
+export function setSerialPort(port: SerialPortRecord): void {
+  localStorage.setItem(SERIAL_PORT_KEY, window.JSON.stringify(port))
 }
 
 export function getBaudRate(): number {

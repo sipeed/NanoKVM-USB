@@ -19,16 +19,22 @@ export class IpcSerialTransport implements SerialTransport {
     return window.api.serial.list()
   }
 
+  async grantedPorts(): Promise<SerialPortInfo[]> {
+    return this.list()
+  }
+
   async request(): Promise<void> {
     // 桌面端不需要用户手势授权
   }
 
-  async open(options: OpenSerialPortOptions): Promise<void> {
+  async open(options: OpenSerialPortOptions): Promise<SerialPortInfo> {
     if (!options.path) {
       throw new Error('Serial port path is required on desktop')
     }
 
     await window.api.serial.open({ path: options.path, baudRate: options.baudRate })
+
+    return { path: options.path, label: options.path }
   }
 
   async close(): Promise<void> {

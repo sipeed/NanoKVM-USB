@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Select } from 'antd'
 import { useAtom, useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 
+import { findSavedPort, toPortFilters, toSerialPortRecord } from '@nanokvm/core'
 import type { SerialPortInfo } from '@nanokvm/core'
 import { autoReconnectAtom, baudRateAtom, serialPortAtom, serialStateAtom } from '@/jotai/device.ts'
 import * as storage from '@/libs/storage'
@@ -38,6 +39,9 @@ export const SerialPort = ({ setErrMsg }: SerialPortProps) => {
   const [ports, setPorts] = useState<SerialPortInfo[]>([])
   const [isReconnecting, setIsReconnecting] = useState(false)
 
+  // StrictMode 下 effect 会跑两次，只允许自动连接尝试一次
+  const autoConnectAttempted = useRef(false)
+
   function errorDetail(err: unknown): string {
     if (err instanceof Error && err.message) return err.message
     return typeof err === 'string' ? err : ''
@@ -61,24 +65,34 @@ export const SerialPort = ({ setErrMsg }: SerialPortProps) => {
       return
     }
 
-    if (!supportsEnumeration) return
+    if (!autoReconnect || autoConnectAttempted.current) return
+    autoConnectAttempted.current = true
 
-    let cancelled = false
-
-    listPorts().then((available) => {
-      if (cancelled || !autoReconnect) return
-
-      const savedPort = storage.getSerialPort()
-      if (!savedPort || !available.some((port) => port.path === savedPort)) return
-
-      setIsReconnecting(true)
-      openPort(savedPort, storage.getBaudRate()).finally(() => setIsReconnecting(false))
-    })
-
-    return () => {
-      cancelled = true
-    }
+    reconnect().catch((err) => console.log('serial auto reconnect failed:', err))
   }, [])
+
+  /**
+   * 页面加载时重连上次使用的串口。
+   *
+   * 桌面端枚举所有端口；浏览器只能拿到已授权的端口（getPorts）。没有唯一匹配时保持
+   * 未连接状态，让用户手动选择，避免同型号设备存在多个时连错。
+   */
+  async function reconnect(): Promise<void> {
+    const savedPort = storage.getSerialPort()
+    if (!savedPort) return
+
+    setIsReconnecting(true)
+
+    try {
+      const available = supportsEnumeration ? await listPorts() : await transport.grantedPorts()
+      const match = findSavedPort(available, savedPort)
+      if (!match) return
+
+      await openPort(match.path, storage.getBaudRate())
+    } finally {
+      setIsReconnecting(false)
+    }
+  }
 
   async function listPorts(): Promise<SerialPortInfo[]> {
     const available = await transport.list()
@@ -93,13 +107,13 @@ export const SerialPort = ({ setErrMsg }: SerialPortProps) => {
     setErrMsg('')
 
     try {
-      await transport.open({ path, baudRate: rate })
-      setSerialPort(path)
-      storage.setSerialPort(path)
+      const opened = await transport.open({ path, baudRate: rate })
+      setSerialPort(opened.path)
+      storage.setSerialPort(toSerialPortRecord(opened))
       setSerialState('connected')
     } catch (err) {
       console.log(err)
-      // 打开失败时旧连接已被主进程关闭，清空选中值，允许再次选择同一个端口
+      // 打开失败时旧连接已被关闭：清空选中值并复位状态，避免卡在 connecting 无法恢复
       setSerialPort('')
       setSerialState('disconnected')
       setSerialError(err)
@@ -114,7 +128,8 @@ export const SerialPort = ({ setErrMsg }: SerialPortProps) => {
     setErrMsg('')
 
     try {
-      await transport.request()
+      // 有历史选择时把选择器预先筛选到同型号设备；没有则让用户自由选择
+      await transport.request(toPortFilters(storage.getSerialPort()))
     } catch (err) {
       console.log(err)
       // 用户取消系统端口选择时，原连接仍然有效，不能误判为断开
@@ -126,10 +141,13 @@ export const SerialPort = ({ setErrMsg }: SerialPortProps) => {
     }
 
     try {
-      await transport.open({ baudRate })
+      const opened = await transport.open({ baudRate })
+      setSerialPort(opened.path)
+      storage.setSerialPort(toSerialPortRecord(opened))
       setSerialState('connected')
     } catch (err) {
       console.log(err)
+      setSerialPort('')
       setSerialState('disconnected')
       setSerialError(err)
     }
@@ -174,7 +192,7 @@ export const SerialPort = ({ setErrMsg }: SerialPortProps) => {
         <Button
           type={serialState === 'connected' ? 'primary' : 'default'}
           className="flex-1"
-          loading={serialState === 'connecting'}
+          loading={serialState === 'connecting' || isReconnecting}
           onClick={selectSerialPort}
         >
           {t('modal.selectSerial')}
