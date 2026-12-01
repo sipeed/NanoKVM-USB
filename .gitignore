@@ -8,3 +8,6 @@
 *.njsproj
 *.sln
 *.sw?
+
+# macOS client build output
+macos/NanoKVM.app/

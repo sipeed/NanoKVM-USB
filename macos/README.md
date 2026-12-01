@@ -33,12 +33,12 @@ Requires macOS 12+ and Xcode command line tools (`xcode-select --install`).
 
 ## Files
 
-| File | Description |
-|------|-------------|
-| `NanoKVM.swift` | All application code |
-| `Info.plist` | Bundle metadata + camera/microphone permissions |
-| `build.command` | Compile + create .app bundle |
-| `AppIcon.icns` | App icon |
+|      File       |                        Description                        |
+| :-------------: | :-------------------------------------------------------: |
+| `NanoKVM.swift` | All application code                                      |
+| `Info.plist`    | Bundle metadata + camera/microphone permissions           |
+| `build.command` | Compile + create .app bundle                              |
+| `AppIcon.icns`  | App icon                                                  |
 
 ## Permissions
 
@@ -47,6 +47,7 @@ On first launch macOS will prompt for Camera (to access the USB HDMI capture dev
 ## Protocol Compatibility
 
 Uses the same CH552 serial protocol (57600 baud, `[0x57][0xAB]` framing) with commands:
+
 - `0x01` GET_INFO
 - `0x02` SEND_KB_GENERAL (8-byte HID keyboard reports)
 - `0x04` SEND_MS_ABS (7-byte absolute mouse, 12-bit coordinates)
@@ -54,9 +55,9 @@ Uses the same CH552 serial protocol (57600 baud, `[0x57][0xAB]` framing) with co
 
 ## Keyboard Shortcuts
 
-| Action | Shortcut |
-|--------|----------|
-| Fullscreen | `Cmd+F` |
-| Quit | `Cmd+Q` |
+|   Action   | Shortcut |
+| :--------: | :------: |
+| Fullscreen | `Cmd+F`  |
+| Quit       | `Cmd+Q`  |
 
 Additional key combos available from the **Keyboard** toolbar menu: Ctrl+Alt+Del, Win+Tab, Alt+F4, Ctrl+Esc, Paste, Release All Keys.

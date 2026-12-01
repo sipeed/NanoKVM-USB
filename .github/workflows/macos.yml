@@ -1,0 +1,42 @@
+name: Build macOS Client
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'macos/**'
+      - '.github/workflows/macos.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'macos/**'
+      - '.github/workflows/macos.yml'
+
+jobs:
+  build-macos:
+    name: Build macOS App
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode command line tools
+        run: xcode-select -p || true
+
+      - name: Build macOS app
+        run: bash macos/build.command
+
+      - name: Verify app bundle
+        run: |
+          test -f macos/NanoKVM.app/Contents/MacOS/NanoKVM
+          test -x macos/NanoKVM.app/Contents/MacOS/NanoKVM
+
+      - name: Upload macOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanoKVM-macOS-app
+          path: macos/NanoKVM.app
+          if-no-files-found: error
