@@ -23,7 +23,9 @@ describe('findSavedPort', () => {
 
   it('returns null when two identical devices are granted', () => {
     const second: SerialPortInfo = { ...nanoKvm, path: 'web-serial:2' }
-    expect(findSavedPort([nanoKvm, second], { usbVendorId: 0x1a86, usbProductId: 0x7523 })).toBeNull()
+    expect(
+      findSavedPort([nanoKvm, second], { usbVendorId: 0x1a86, usbProductId: 0x7523 })
+    ).toBeNull()
   })
 
   it('matches desktop ports by path', () => {

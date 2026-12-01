@@ -1,5 +1,4 @@
 import type { SerialPortRecord } from '@nanokvm/core'
-
 import type { Resolution, Rotation } from '@/types'
 
 const LANGUAGE_KEY = 'nanokvm-usb-language'
