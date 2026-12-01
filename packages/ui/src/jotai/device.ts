@@ -8,7 +8,8 @@ export const resolutionAtom = atom<Resolution>({
   height: 1080
 })
 
-export const videoScaleAtom = atom<number>(1.0)
+// 0 表示「自动缩放」，是默认值；其余为固定百分比。
+export const videoScaleAtom = atom<number>(storage.getVideoScale() ?? 0)
 
 export const videoRotationAtom = atom<Rotation>(storage.getVideoRotation() ?? 0)
 

@@ -77,10 +77,11 @@ export function removeCustomResolutions(): void {
 
 export function getVideoScale(): number | null {
   const scale = localStorage.getItem(VIDEO_SCALE_KEY)
-  if (scale && Number(scale)) {
-    return Number(scale)
-  }
-  return null
+  if (scale === null) return null
+
+  const value = Number(scale)
+  // 0 是「自动」的合法取值，不能用真值判断过滤掉。
+  return Number.isFinite(value) && value >= 0 ? value : null
 }
 
 export function setVideoScale(scale: number): void {
