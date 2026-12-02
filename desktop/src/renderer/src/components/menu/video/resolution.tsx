@@ -40,10 +40,7 @@ export const Resolution = (): ReactElement => {
 
   useEffect(() => {
     setIsKeyboardEnable(!isOpen)
-    return () => {
-      setIsKeyboardEnable(true)
-    }
-  }, [isOpen, setIsKeyboardEnable])
+  }, [isOpen])
 
   function showModal(): void {
     setWidth(0)

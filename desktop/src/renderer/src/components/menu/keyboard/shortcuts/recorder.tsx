@@ -73,12 +73,7 @@ export const Recorder = ({
     setIsKeyboardEnable(!isModalOpen)
     setIsRecording(isModalOpen)
 
-    if (!isModalOpen) {
-      return () => {
-        setIsKeyboardEnable(true)
-        setIsRecording(false)
-      }
-    }
+    if (!isModalOpen) return
 
     const timer = setTimeout(() => {
       inputRef.current?.focus()
@@ -86,10 +81,8 @@ export const Recorder = ({
 
     return () => {
       clearTimeout(timer)
-      setIsKeyboardEnable(true)
-      setIsRecording(false)
     }
-  }, [isModalOpen, setIsKeyboardEnable, setIsRecording])
+  }, [isModalOpen])
 
   useEffect(() => {
     if (!isFocused) return
