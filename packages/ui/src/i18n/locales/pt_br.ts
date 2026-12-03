@@ -10,7 +10,9 @@ const pt_br = {
     modal: {
       title: 'Selecione o dispositivo USB',
       selectVideo: 'Selecione um dispositivo de vídeo de entrada',
-      selectSerial: 'Selecione um dispositivo serial'
+      selectSerial: 'Selecione um dispositivo serial',
+      preview: 'Somente visualização',
+      previewHint: 'Visualizar o vídeo sem conexão serial. Teclado e mouse não estarão disponíveis.'
     },
     menu: {
       serial: 'Serial',
@@ -88,6 +90,7 @@ const pt_br = {
     serial: {
       notSupported:
         'Serial não suportado. Use o navegador Chrome para habilitar o mouse e teclado.',
+      notConnected: 'Porta serial não conectada. Clique para conectar.',
       failed: 'Falha ao se conectar na porta serial. Tente novamente'
     }
   }

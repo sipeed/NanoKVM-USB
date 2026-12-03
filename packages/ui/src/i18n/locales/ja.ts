@@ -13,7 +13,9 @@ const ja = {
       selectSerial: 'シリアルデバイスを選択',
       autoReconnect: '自動再接続',
       baudRate: 'ボーレート',
-      selectBaudRate: 'ボーレートを選択してください'
+      selectBaudRate: 'ボーレートを選択してください',
+      preview: 'プレビューのみ',
+      previewHint: 'シリアル接続なしで映像のみ表示します。キーボードとマウスは使用できません。'
     },
     menu: {
       serial: 'シリアル',
@@ -109,6 +111,12 @@ const ja = {
         confirm: 'リセット',
         cancel: 'キャンセル'
       }
+    },
+    serial: {
+      notSupported:
+        'シリアルはサポートされていません。マウスとキーボードを使用するには Chrome ブラウザを使用してください。',
+      notConnected: 'シリアル未接続です。クリックして接続してください。',
+      failed: 'シリアル接続に失敗しました。もう一度お試しください。'
     }
   }
 }

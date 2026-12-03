@@ -11,6 +11,8 @@ import { Menu } from '@/components/menu'
 import { Mouse } from '@/components/mouse'
 import { VirtualKeyboard } from '@/components/virtual-keyboard'
 import {
+  deviceModalOpenAtom,
+  previewModeAtom,
   resolutionAtom,
   serialPortAtom,
   serialStateAtom,
@@ -40,6 +42,8 @@ export const App = () => {
   const videoRotation = useAtomValue(videoRotationAtom)
   const serialState = useAtomValue(serialStateAtom)
   const isKeyboardEnable = useAtomValue(isKeyboardEnableAtom)
+  const previewMode = useAtomValue(previewModeAtom)
+  const setDeviceModalOpen = useSetAtom(deviceModalOpenAtom)
 
   const setResolution = useSetAtom(resolutionAtom)
   const setVideoState = useSetAtom(videoStateAtom)
@@ -168,6 +172,27 @@ export const App = () => {
       />
 
       <VirtualKeyboard isBigScreen={isBigScreen} />
+
+      {/* 预览模式提示：菜单栏只有一个图标，容易看不见；而且键鼠不可用需要明确告知 */}
+      {previewMode && videoState === 'connected' && serialState !== 'connected' && (
+        <div className="fixed bottom-4 left-1/2 z-[1001] -translate-x-1/2">
+          <Alert
+            type="info"
+            showIcon
+            className="shadow-lg"
+            title={t('modal.previewBanner', '预览模式：串口未连接，键盘和鼠标不可用')}
+            action={
+              <button
+                type="button"
+                className="cursor-pointer rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-500"
+                onClick={() => setDeviceModalOpen(true)}
+              >
+                {t('modal.connectSerial', '连接串口')}
+              </button>
+            }
+          />
+        </div>
+      )}
     </>
   )
 }

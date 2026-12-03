@@ -9,7 +9,9 @@ const ko = {
     modal: {
       title: 'USB 장치 선택',
       selectVideo: '비디오 입력 장치를 선택해 주세요.',
-      selectSerial: '시리얼 장치를 선택해 주세요.'
+      selectSerial: '시리얼 장치를 선택해 주세요.',
+      preview: '미리보기만',
+      previewHint: '시리얼 연결 없이 영상만 표시합니다. 키보드와 마우스를 사용할 수 없습니다.'
     },
     menu: {
       serial: '시리얼',
@@ -87,6 +89,7 @@ const ko = {
     serial: {
       notSupported:
         '시리얼이 지원되지 않습니다. 마우스와 키보드를 사용하려면 Chrome 브라우저를 사용하세요.',
+      notConnected: '시리얼이 연결되지 않았습니다. 클릭하여 연결하세요.',
       failed: '시리얼 연결에 실패했습니다. 다시 시도해 주세요.'
     },
     keyboard: {
