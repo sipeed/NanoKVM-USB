@@ -43,6 +43,20 @@ function createWindow(): void {
     }
   })
 
+  // optimizer.watchWindowShortcuts 连同它对 Ctrl+R 的拦截一起被移除了，
+  // 但它在开发模式下还顺带提供 F12 开关开发者工具，这里只补回这一条。
+  if (is.dev) {
+    mainWindow.webContents.on('before-input-event', (_event, input) => {
+      if (input.type !== 'keyDown' || input.code !== 'F12') return
+
+      if (mainWindow.webContents.isDevToolsOpened()) {
+        mainWindow.webContents.closeDevTools()
+      } else {
+        mainWindow.webContents.openDevTools({ mode: 'undocked' })
+      }
+    })
+  }
+
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
     // removeMenu() 只能去掉窗口自带的菜单栏（Windows/Linux），macOS 走应用级菜单，
