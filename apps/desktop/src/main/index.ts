@@ -1,6 +1,6 @@
 import { join } from 'path'
 import { electronApp, is } from '@electron-toolkit/utils'
-import { app, BrowserWindow, session, shell } from 'electron'
+import { app, BrowserWindow, Menu, session, shell } from 'electron'
 import log from 'electron-log/main'
 
 import icon from '../../resources/icon.png?asset'
@@ -14,6 +14,21 @@ console.error = log.error
 app.setName('nanokvm-usb')
 
 let mainWindow: BrowserWindow
+
+// macOS 的菜单是应用级全局菜单，BrowserWindow.removeMenu() 对其无效。
+// 正式包沿用 Electron 默认菜单时，View > Reload（Cmd+R）和
+// View > Toggle Developer Tools（Alt+Cmd+I）会先在原生菜单层被吃掉，
+// 渲染进程收不到这两个组合键，也就无法转发给被控机。
+// 这里换成精简菜单：只保留 appMenu（关于 / 隐藏 / 退出）和
+// editMenu（输入框的复制粘贴），去掉含上述快捷键的 View 菜单。
+function installMacApplicationMenu(): void {
+  const template: Electron.MenuItemConstructorOptions[] = [
+    { role: 'appMenu' },
+    { role: 'editMenu' }
+  ]
+
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+}
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -30,7 +45,9 @@ function createWindow(): void {
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
-    if (!is.dev) mainWindow.removeMenu()
+    // removeMenu() 只能去掉窗口自带的菜单栏（Windows/Linux），macOS 走应用级菜单，
+    // 需要在 whenReady 里用 Menu.setApplicationMenu 换掉。
+    if (!is.dev && process.platform !== 'darwin') mainWindow.removeMenu()
     mainWindow.maximize()
   })
 
@@ -64,6 +81,9 @@ app.whenReady().then(() => {
 
   events.registerApp()
   events.registerSerialPort()
+
+  // 开发模式保留默认菜单，方便 Cmd+R 重载、Alt+Cmd+I 打开开发者工具。
+  if (process.platform === 'darwin' && !is.dev) installMacApplicationMenu()
 
   createWindow()
 
