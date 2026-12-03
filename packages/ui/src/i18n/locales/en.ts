@@ -12,6 +12,9 @@ const en = {
       selectVideo: 'Please select a video input device',
       selectSerial: 'Select serial device',
       selectBaudRate: 'Please select baud rate',
+      preview: 'Preview Only',
+      previewHint:
+        'View the video without a serial connection. Keyboard and mouse will be unavailable.',
       autoReconnect: 'Auto Reconnect',
       baudRate: 'Baud Rate'
     },
@@ -128,6 +131,7 @@ const en = {
     serial: {
       notSupported:
         'Serial not supported. Please use the desktop Chrome browser to enable mouse and keyboard.',
+      notConnected: 'Serial not connected. Click to connect.',
       failed: 'Failed to connect serial. Please try again'
     }
   }
