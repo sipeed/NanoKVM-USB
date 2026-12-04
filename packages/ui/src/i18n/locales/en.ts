@@ -65,7 +65,9 @@ const en = {
         captureTips:
           'Capturing system-level keys (such as the Windows key) requires full-screen permission.',
         enterFullScreen: 'Toggle full-screen mode.'
-      }
+      },
+      layoutMissing: 'Target keyboard layout cannot type {{count}} character(s); nothing was sent',
+      pasteFailed: 'Paste failed'
     },
     mouse: {
       cursor: {

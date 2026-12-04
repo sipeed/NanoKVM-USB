@@ -46,7 +46,9 @@ const zh_tw = {
         ctrlAltDel: 'Ctrl + Alt + Delete',
         ctrlD: 'Ctrl + D',
         winTab: 'Win + Tab'
-      }
+      },
+      layoutMissing: '目標鍵盤佈局無法輸入 {{count}} 個字元，已取消傳送',
+      pasteFailed: '貼上失敗'
     },
     mouse: {
       cursor: {

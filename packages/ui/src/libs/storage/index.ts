@@ -16,6 +16,8 @@ const MOUSE_JIGGLER_MODE_KEY = 'nanokvm-usb-mouse-jiggler-mode'
 const BAUD_RATE_KEY = 'nanokvm-usb-baud-rate'
 const AUTO_RECONNECT_KEY = 'nanokvm-usb-auto-reconnect'
 const SKIP_UPDATE_KEY = 'nano-kvm-check-update'
+const TARGET_KEYBOARD_LAYOUT_KEY = 'nanokvm-usb-target-keyboard-layout'
+const PASTE_SPEED_KEY = 'nanokvm-usb-paste-speed'
 
 /**
  * 桌面端历史 key 为复数形式，浏览器端为单数。读取时两者兼容，写入统一用单数。
@@ -229,6 +231,33 @@ export function clearAllSettings(): void {
   localStorage.removeItem(SKIP_UPDATE_KEY)
   localStorage.removeItem(KEYBOARD_SHORTCUT_KEY)
   localStorage.removeItem(LEGACY_KEYBOARD_SHORTCUT_KEY)
+  localStorage.removeItem(TARGET_KEYBOARD_LAYOUT_KEY)
+  localStorage.removeItem(PASTE_SPEED_KEY)
+}
+
+// 带过期时间的存储（用于“跳过本次更新”等短期标记）
+export function getTargetKeyboardLayout(): string {
+  return localStorage.getItem(TARGET_KEYBOARD_LAYOUT_KEY) ?? 'us'
+}
+
+export function setTargetKeyboardLayout(layout: string): void {
+  localStorage.setItem(TARGET_KEYBOARD_LAYOUT_KEY, layout)
+}
+
+// Paste speed in milliseconds (key down delay)
+export function getPasteSpeed(): number {
+  const speed = localStorage.getItem(PASTE_SPEED_KEY)
+  if (speed) {
+    const value = Number(speed)
+    if (!isNaN(value) && value >= 1 && value <= 200) {
+      return value
+    }
+  }
+  return 1 // Default to 1ms (fastest)
+}
+
+export function setPasteSpeed(speed: number): void {
+  localStorage.setItem(PASTE_SPEED_KEY, String(speed))
 }
 
 // 带过期时间的存储（用于“跳过本次更新”等短期标记）

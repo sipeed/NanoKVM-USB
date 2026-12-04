@@ -139,7 +139,9 @@ const zh = {
         save: '保存',
         captureTips: '捕获系统级按键（如 Windows 键）需要全屏权限。',
         enterFullScreen: '切换全屏模式。'
-      }
+      },
+      layoutMissing: '目标键盘布局无法输入 {{count}} 个字符，已取消发送',
+      pasteFailed: '粘贴失败'
     }
   }
 }

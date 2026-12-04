@@ -5,6 +5,7 @@ import { isKeyboardEnableAtom } from '@/jotai/keyboard'
 import { getOperatingSystem } from '@/libs/browser'
 import { KeyboardReport } from '@/libs/keyboard/keyboard.ts'
 import { isModifier } from '@/libs/keyboard/keymap.ts'
+import { learnFromKeyEvent } from '@/libs/keyboard/layouts.ts'
 import { getDevice } from '@/services'
 
 interface AltGrState {
@@ -70,6 +71,10 @@ export const Keyboard = () => {
       }
 
       pressedKeys.current.add(code)
+
+      // Learn character mappings for paste feature
+      learnFromKeyEvent(event)
+
       await handleKeyEvent({ type: 'keydown', code })
     }
 
