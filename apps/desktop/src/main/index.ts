@@ -5,6 +5,7 @@ import log from 'electron-log/main'
 
 import icon from '../../resources/icon.png?asset'
 import * as events from './events'
+import { setupSideButtonForwarding } from './side-buttons'
 
 console.error = log.error
 
@@ -70,6 +71,15 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
+  // Prevent macOS from handling mouse side buttons as browser navigation
+  mainWindow.webContents.on('will-navigate', (event) => {
+    event.preventDefault()
+  })
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.clearHistory()
+  })
+
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
@@ -100,6 +110,7 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin' && !is.dev) installMacApplicationMenu()
 
   createWindow()
+  setupSideButtonForwarding(mainWindow)
 
   events.registerUpdater(mainWindow)
 

@@ -2,7 +2,7 @@ import { ipcMain } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import { SerialPort } from 'serialport'
 
-import type { SerialPortInfo } from '@nanokvm/core'
+import { CmdEvent, CmdPacket, type SerialPortInfo } from '@nanokvm/core'
 
 import { IpcEvents } from '../../common/ipc-events'
 import { SerialPort as SerialPortTransport } from '../device/serial-port'
@@ -13,6 +13,25 @@ type OpenSerialPortOptions = {
 }
 
 const serialPort = new SerialPortTransport()
+
+/**
+ * 最近一次绝对鼠标上报里的坐标。
+ *
+ * macOS 侧键转发（side-buttons.ts）在主进程注入 BTN_SIDE/BTN_EXTRA 时必须
+ * 复用这个坐标，否则光标会跳到左上角。主进程看不到渲染进程里 Device 的状态，
+ * 所以在这里嗅探渲染进程写出的 SEND_MS_ABS_DATA 包。
+ */
+let lastAbsPosition = { x: 0, y: 0 }
+
+export function getLastAbsPosition(): { x: number; y: number } {
+  return { ...lastAbsPosition }
+}
+
+/** 主进程直接向设备发送一段绝对鼠标 HID 上报（侧键注入用）。 */
+export async function sendAbsoluteMouseReport(report: number[]): Promise<void> {
+  const packet = new CmdPacket(0x00, CmdEvent.SEND_MS_ABS_DATA, report).encode()
+  await serialPort.write(packet)
+}
 
 export function registerSerialPort(): void {
   ipcMain.handle(IpcEvents.SERIAL_LIST, listSerialPorts)
@@ -80,5 +99,14 @@ async function readSerialPort(
 }
 
 async function writeSerialPort(_: IpcMainInvokeEvent, data: number[]): Promise<void> {
+  // CmdPacket: [0x57, 0xab, addr, cmd, len, ...data, sum]
+  // 绝对鼠标上报 data[0] 固定是 0x02（绝对接口），后面 6 字节含 12 位坐标。
+  if (data.length >= 13 && data[3] === CmdEvent.SEND_MS_ABS_DATA && data[5] === 0x02) {
+    lastAbsPosition = {
+      x: data[7] | (data[8] << 8),
+      y: data[9] | (data[10] << 8)
+    }
+  }
+
   await serialPort.write(data)
 }
