@@ -23,7 +23,7 @@ export class IpcSerialTransport implements SerialTransport {
     return this.list()
   }
 
-  async request(): Promise<void> {
+  async request(_filters?: unknown, _allowAny = false): Promise<void> {
     // 桌面端不需要用户手势授权
   }
 

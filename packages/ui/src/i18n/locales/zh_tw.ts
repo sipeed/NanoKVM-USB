@@ -21,6 +21,7 @@ const zh_tw = {
       baudRate: '波特率',
       previewBanner: '預覽模式：序列埠未連線，鍵盤與滑鼠不可用',
       connectSerial: '連線序列埠',
+      showAllPorts: '顯示全部序列埠',
       disconnectSerial: '中斷序列埠'
     },
     menu: {

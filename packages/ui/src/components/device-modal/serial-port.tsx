@@ -121,7 +121,7 @@ export const SerialPort = ({ setErrMsg, onUserDisconnect }: SerialPortProps) => 
     }
   }
 
-  async function selectSerialPort(): Promise<void> {
+  async function selectSerialPort(allowAny = false): Promise<void> {
     if (serialState === 'connecting') return
 
     const previousState = serialState
@@ -129,8 +129,8 @@ export const SerialPort = ({ setErrMsg, onUserDisconnect }: SerialPortProps) => 
     setErrMsg('')
 
     try {
-      // 有历史选择时把选择器预先筛选到同型号设备；没有则让用户自由选择
-      await transport.request(toPortFilters(storage.getSerialPort()))
+      // 有历史选择时把选择器预先筛选到同型号设备；allowAny 时显示系统全部串口
+      await transport.request(toPortFilters(storage.getSerialPort()), allowAny)
     } catch (err) {
       console.log(err)
       // 用户取消系统端口选择时，原连接仍然有效，不能误判为断开
@@ -227,6 +227,13 @@ export const SerialPort = ({ setErrMsg, onUserDisconnect }: SerialPortProps) => 
           </Button>
           {baudRateSelect}
         </div>
+
+        {/* CH340 过滤之外的硬件需要"显示全部串口"的回退入口 */}
+        {!isConnected && (
+          <Button type="link" size="small" onClick={() => selectSerialPort(true)}>
+            {t('modal.showAllPorts', 'Show all serial ports')}
+          </Button>
+        )}
       </div>
     )
   }

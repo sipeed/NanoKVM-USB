@@ -19,6 +19,7 @@ const en = {
       baudRate: 'Baud Rate',
       previewBanner: 'Preview mode: serial is not connected, keyboard and mouse are unavailable',
       connectSerial: 'Connect serial',
+      showAllPorts: 'Show all serial ports',
       disconnectSerial: 'Disconnect Serial'
     },
     menu: {

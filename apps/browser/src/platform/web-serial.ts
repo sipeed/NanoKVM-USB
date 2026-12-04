@@ -50,6 +50,12 @@ function getSerialApi(): SerialApi | undefined {
   return (navigator as Navigator & { serial?: SerialApi }).serial
 }
 
+// NanoKVM-USB's serial bridge is a CH340 (1a86:7523). Pre-filter the picker to
+// it so the chooser does not list every serial device on the system. The
+// filter is only a chooser hint; already-granted ports are opened via
+// grantedPorts() and still work if they no longer match.
+const NANOKVM_SERIAL_FILTER: SerialPortFilter = { usbVendorId: 0x1a86, usbProductId: 0x7523 }
+
 function formatUsbId(value?: number): string {
   return value == null ? '????' : value.toString(16).padStart(4, '0')
 }
@@ -105,13 +111,16 @@ export class WebSerialTransport implements SerialTransport {
     })
   }
 
-  async request(filters?: SerialPortFilter[]): Promise<void> {
+  async request(filters?: SerialPortFilter[], allowAny = false): Promise<void> {
     const serial = getSerialApi()
     if (!serial) {
       throw new Error('Web Serial is not supported')
     }
 
-    const options = filters && filters.length > 0 ? { filters } : undefined
+    // allowAny 用于用户明确选择"显示全部串口"时绕过 CH340 过滤
+    const options = allowAny
+      ? undefined
+      : { filters: filters && filters.length > 0 ? filters : [NANOKVM_SERIAL_FILTER] }
     this.requestedPort = await serial.requestPort(options)
   }
 

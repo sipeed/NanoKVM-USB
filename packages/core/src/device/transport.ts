@@ -56,8 +56,11 @@ export interface SerialTransport {
   /** 列出已授权、无需用户手势即可打开的端口。桌面端等同 list()；Web Serial 用 getPorts() */
   grantedPorts(): Promise<SerialPortInfo[]>
 
-  /** 请求用户选择/授权端口；filters 仅作为筛选建议（Web Serial 传给 requestPort） */
-  request(filters?: SerialPortFilter[]): Promise<void>
+  /**
+   * 请求用户选择/授权端口；filters 仅作为筛选建议（Web Serial 传给 requestPort）。
+   * allowAny=true 时忽略默认筛选，显示系统全部串口（用于 CH340 之外的适配器）。
+   */
+  request(filters?: SerialPortFilter[], allowAny?: boolean): Promise<void>
 
   /** 打开端口，返回实际打开的端口信息 */
   open(options: OpenSerialPortOptions): Promise<SerialPortInfo>
