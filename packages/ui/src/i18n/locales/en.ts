@@ -101,6 +101,17 @@ const en = {
         menu: 'Menu Bar',
         menuTips: 'Open menu bar when launch'
       },
+      keyboard: {
+        title: 'Keyboard'
+      },
+      keyboardLayout: {
+        title: 'Keyboard Layout',
+        experimental:
+          'Non-US layouts are experimental: some characters may be typed incorrectly on Windows targets.'
+      },
+      pasteSpeed: {
+        title: 'Paste Speed'
+      },
       update: {
         title: 'Check for Updates',
         latest: 'You already have the latest version.',

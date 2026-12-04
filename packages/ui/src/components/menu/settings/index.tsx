@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import {
   BadgeInfoIcon,
   CircleArrowUpIcon,
+  KeyboardIcon,
   PaletteIcon,
   RotateCcwIcon,
   SettingsIcon
@@ -15,6 +16,7 @@ import { getPlatform } from '@/services'
 
 import { About } from './about'
 import { Appearance } from './appearance'
+import { KeyboardSettings } from './keyboard'
 import { Reset } from './reset'
 import { Update } from './update'
 
@@ -42,6 +44,7 @@ export const Settings = () => {
 
   const tabs = [
     { id: 'appearance', icon: <PaletteIcon size={16} />, component: <Appearance /> },
+    { id: 'keyboard', icon: <KeyboardIcon size={16} />, component: <KeyboardSettings /> },
     ...(updater
       ? [{ id: 'update', icon: <CircleArrowUpIcon size={16} />, component: <Update /> }]
       : []),

@@ -253,7 +253,7 @@ export function getPasteSpeed(): number {
       return value
     }
   }
-  return 1 // Default to 1ms (fastest)
+  return 50 // 与旧版粘贴行为一致；1ms 在部分被控机上会丢键
 }
 
 export function setPasteSpeed(speed: number): void {

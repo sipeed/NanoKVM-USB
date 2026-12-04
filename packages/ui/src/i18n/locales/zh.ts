@@ -94,6 +94,16 @@ const zh = {
         menu: '菜单栏',
         menuTips: '启动时是否打开菜单栏'
       },
+      keyboard: {
+        title: '键盘'
+      },
+      keyboardLayout: {
+        title: '目标键盘布局',
+        experimental: '非 US 布局为实验性功能：Windows 被控机上部分字符可能输入错误。'
+      },
+      pasteSpeed: {
+        title: '粘贴速度'
+      },
       update: {
         title: '更新',
         latest: '已经是最新版本。',
