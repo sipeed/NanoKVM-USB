@@ -150,6 +150,14 @@ const zh = {
         captureTips: '捕获系统级按键（如 Windows 键）需要全屏权限。',
         enterFullScreen: '切换全屏模式。'
       },
+      pasteWithDialog: '预览后粘贴',
+      pasting: '正在粘贴...',
+      confirmPaste: '确认粘贴',
+      pastePreview: '待粘贴文本',
+      characters: '个字符',
+      stop: '停止',
+      cancel: '取消',
+      pressStopToCancel: '按“停止”取消',
       layoutMissing: '目标键盘布局无法输入 {{count}} 个字符，已取消发送',
       pasteFailed: '粘贴失败',
       loginSendFailed: '发送失败'

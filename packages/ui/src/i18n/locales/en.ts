@@ -66,6 +66,14 @@ const en = {
           'Capturing system-level keys (such as the Windows key) requires full-screen permission.',
         enterFullScreen: 'Toggle full-screen mode.'
       },
+      pasteWithDialog: 'Paste with Preview',
+      pasting: 'Pasting...',
+      confirmPaste: 'Confirm Paste',
+      pastePreview: 'Text to paste',
+      characters: 'characters',
+      stop: 'Stop',
+      cancel: 'Cancel',
+      pressStopToCancel: 'Press Stop to cancel',
       layoutMissing: 'Target keyboard layout cannot type {{count}} character(s); nothing was sent',
       pasteFailed: 'Paste failed',
       loginSendFailed: 'Send failed'

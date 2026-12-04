@@ -9,6 +9,7 @@ import { DeviceModal } from '@/components/device-modal'
 import { Keyboard } from '@/components/keyboard'
 import { Menu } from '@/components/menu'
 import { Mouse } from '@/components/mouse'
+import { PasteDialog, pasteStateAtom } from '@/components/paste-dialog'
 import { VirtualKeyboard } from '@/components/virtual-keyboard'
 import {
   deviceModalOpenAtom,
@@ -21,7 +22,7 @@ import {
   videoScaleAtom,
   videoStateAtom
 } from '@/jotai/device.ts'
-import { isKeyboardEnableAtom } from '@/jotai/keyboard.ts'
+import { isKeyboardEnableAtom, targetKeyboardLayoutAtom } from '@/jotai/keyboard.ts'
 import { mouseModeAtom, mouseStyleAtom } from '@/jotai/mouse.ts'
 import { camera } from '@/libs/media/camera'
 import { checkPermission, requestCameraPermission } from '@/libs/media/permission.ts'
@@ -44,6 +45,8 @@ export const App = () => {
   const isKeyboardEnable = useAtomValue(isKeyboardEnableAtom)
   const previewMode = useAtomValue(previewModeAtom)
   const setDeviceModalOpen = useSetAtom(deviceModalOpenAtom)
+  const targetLayout = useAtomValue(targetKeyboardLayoutAtom)
+  const setPasteState = useSetAtom(pasteStateAtom)
 
   const setResolution = useSetAtom(resolutionAtom)
   const setVideoState = useSetAtom(videoStateAtom)
@@ -54,6 +57,44 @@ export const App = () => {
   const [state, setState] = useState<State>('loading')
 
   const shouldSwapDimensions = videoRotation === 90 || videoRotation === 270
+
+  // Global Ctrl+Shift+Insert handler for paste with preview
+  useEffect(() => {
+    if (serialState !== 'connected') return
+
+    const handleKeyDown = async (e: KeyboardEvent): Promise<void> => {
+      const isPasteShortcut = e.ctrlKey && e.shiftKey && e.code === 'Insert'
+
+      if (isPasteShortcut) {
+        const target = e.target as HTMLElement
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+          return
+        }
+
+        e.preventDefault()
+        e.stopPropagation()
+        try {
+          const text = await navigator.clipboard.readText()
+          if (text) {
+            setPasteState({
+              isOpen: true,
+              text,
+              layoutId: targetLayout,
+              isPasting: false,
+              progress: 0,
+              currentChar: 0,
+              totalChars: text.length
+            })
+          }
+        } catch (err) {
+          console.error('Failed to read clipboard:', err)
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [serialState, targetLayout])
 
   useEffect(() => {
     const resolution = storage.getVideoResolution()
@@ -172,6 +213,7 @@ export const App = () => {
       />
 
       <VirtualKeyboard isBigScreen={isBigScreen} />
+      <PasteDialog />
 
       {/* 预览模式提示：菜单栏只有一个图标，容易看不见；而且键鼠不可用需要明确告知 */}
       {previewMode && videoState === 'connected' && serialState !== 'connected' && (
