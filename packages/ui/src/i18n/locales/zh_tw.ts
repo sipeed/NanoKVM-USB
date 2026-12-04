@@ -48,7 +48,8 @@ const zh_tw = {
         winTab: 'Win + Tab'
       },
       layoutMissing: '目標鍵盤佈局無法輸入 {{count}} 個字元，已取消傳送',
-      pasteFailed: '貼上失敗'
+      pasteFailed: '貼上失敗',
+      loginSendFailed: '傳送失敗'
     },
     mouse: {
       cursor: {

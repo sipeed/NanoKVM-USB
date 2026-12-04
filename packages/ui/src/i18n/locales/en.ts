@@ -67,7 +67,8 @@ const en = {
         enterFullScreen: 'Toggle full-screen mode.'
       },
       layoutMissing: 'Target keyboard layout cannot type {{count}} character(s); nothing was sent',
-      pasteFailed: 'Paste failed'
+      pasteFailed: 'Paste failed',
+      loginSendFailed: 'Send failed'
     },
     mouse: {
       cursor: {
