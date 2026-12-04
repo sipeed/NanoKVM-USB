@@ -11,7 +11,10 @@ const be = {
       title: 'Kies USB-apparaat',
       selectVideo: 'Kies een video-invoerapparaat',
       selectSerial: 'Kies serieel apparaat',
-      selectBaudRate: 'Selecteer baudrate'
+      selectBaudRate: 'Selecteer baudrate',
+      preview: 'Alleen voorbeeld',
+      previewHint:
+        'Video bekijken zonder seriële verbinding. Klavier en muis zijn niet beschikbaar.'
     },
     menu: {
       serial: 'Serieel',
@@ -107,6 +110,7 @@ const be = {
     serial: {
       notSupported:
         'Seriële poort wordt niet ondersteund. Gebruik de desktop Chrome-browser om muis en klavier te gebruiken.',
+      notConnected: 'Seriële poort niet verbonden. Klik om te verbinden.',
       failed: 'Verbinding met seriële poort mislukt. Probeer opnieuw'
     }
   }

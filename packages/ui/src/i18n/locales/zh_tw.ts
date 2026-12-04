@@ -2,6 +2,7 @@ const zh_tw = {
   translation: {
     serial: {
       notSupported: '當前瀏覽器不支援序列埠，無法使用鍵鼠。請使用桌面版 Chrome 瀏覽器。',
+      notConnected: '序列埠未連線，點擊連線。',
       failed: '序列埠連線失敗，請重試。'
     },
     camera: {
@@ -14,6 +15,8 @@ const zh_tw = {
       title: '選擇 USB 裝置',
       selectVideo: '請選擇視訊輸入裝置',
       selectSerial: '選擇串口設備',
+      preview: '僅預覽畫面',
+      previewHint: '不連接串口，僅檢視視訊畫面。預覽時無法使用鍵盤和滑鼠。',
       autoReconnect: '自動重連',
       baudRate: '波特率'
     },

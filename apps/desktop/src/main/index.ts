@@ -1,6 +1,6 @@
 import { join } from 'path'
-import { electronApp, is, optimizer } from '@electron-toolkit/utils'
-import { app, BrowserWindow, session, shell } from 'electron'
+import { electronApp, is } from '@electron-toolkit/utils'
+import { app, BrowserWindow, Menu, session, shell } from 'electron'
 import log from 'electron-log/main'
 
 import icon from '../../resources/icon.png?asset'
@@ -15,6 +15,21 @@ app.setName('nanokvm-usb')
 
 let mainWindow: BrowserWindow
 
+// macOS 的菜单是应用级全局菜单，BrowserWindow.removeMenu() 对其无效。
+// 正式包沿用 Electron 默认菜单时，View > Reload（Cmd+R）和
+// View > Toggle Developer Tools（Alt+Cmd+I）会先在原生菜单层被吃掉，
+// 渲染进程收不到这两个组合键，也就无法转发给被控机。
+// 这里换成精简菜单：只保留 appMenu（关于 / 隐藏 / 退出）和
+// editMenu（输入框的复制粘贴），去掉含上述快捷键的 View 菜单。
+function installMacApplicationMenu(): void {
+  const template: Electron.MenuItemConstructorOptions[] = [
+    { role: 'appMenu' },
+    { role: 'editMenu' }
+  ]
+
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 800,
@@ -28,9 +43,26 @@ function createWindow(): void {
     }
   })
 
+  // optimizer.watchWindowShortcuts 连同它对 Ctrl+R 的拦截一起被移除了，
+  // 但它在开发模式下还顺带提供 F12 开关开发者工具，这里只补回这一条。
+  if (is.dev) {
+    mainWindow.webContents.on('before-input-event', (_event, input) => {
+      if (input.type !== 'keyDown' || input.code !== 'F12') return
+
+      if (mainWindow.webContents.isDevToolsOpened()) {
+        mainWindow.webContents.closeDevTools()
+      } else {
+        mainWindow.webContents.openDevTools({ mode: 'undocked' })
+      }
+    })
+  }
+
   mainWindow.on('ready-to-show', () => {
-    mainWindow.maximize()
     mainWindow.show()
+    // removeMenu() 只能去掉窗口自带的菜单栏（Windows/Linux），macOS 走应用级菜单，
+    // 需要在 whenReady 里用 Menu.setApplicationMenu 换掉。
+    if (!is.dev && process.platform !== 'darwin') mainWindow.removeMenu()
+    mainWindow.maximize()
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -61,12 +93,11 @@ app.whenReady().then(() => {
     callback(allowedPermissions.includes(permission))
   })
 
-  app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
-  })
-
   events.registerApp()
   events.registerSerialPort()
+
+  // 开发模式保留默认菜单，方便 Cmd+R 重载、Alt+Cmd+I 打开开发者工具。
+  if (process.platform === 'darwin' && !is.dev) installMacApplicationMenu()
 
   createWindow()
 

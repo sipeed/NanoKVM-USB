@@ -62,6 +62,10 @@ export const Menu = () => {
     storage.setIsMenuOpen(isOpen)
   }
 
+  function openDeviceModal(): void {
+    setDeviceModalOpen(true)
+  }
+
   return (
     <Draggable
       nodeRef={nodeRef}
@@ -93,13 +97,18 @@ export const Menu = () => {
 
             {serialState === 'connected' && (
               <>
-                <SerialPort onOpenDeviceModal={() => setDeviceModalOpen(true)} />
+                <SerialPort onOpenDeviceModal={openDeviceModal} />
 
                 <Divider orientation="vertical" className="px-0.5" />
 
                 <Keyboard />
                 <Mouse />
               </>
+            )}
+
+            {/* 仅预览模式下串口未连接，保留入口方便随时补连串口 */}
+            {serialState === 'disconnected' && (
+              <SerialPort connected={false} onOpenDeviceModal={openDeviceModal} />
             )}
 
             <Recorder />
