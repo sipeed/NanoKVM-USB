@@ -6,6 +6,9 @@ const VIDEO_DEVICE_ID_KEY = 'nanokvm-usb-video-device-id'
 const VIDEO_RESOLUTION_KEY = 'nanokvm-usb-video-resolution'
 const CUSTOM_RESOLUTION_KEY = 'nanokvm-usb-custom-resolution'
 const VIDEO_SCALE_KEY = 'nanokvm-usb-video-scale'
+const CAPTURE_MODE_KEY = 'nanokvm-usb-capture-mode'
+const CAPTURE_DEVICE_KEY = 'nanokvm-usb-capture-device'
+const SHARPNESS_KEY = 'nanokvm-usb-sharpness'
 const VIDEO_ROTATION_KEY = 'nanokvm-usb-video-rotation'
 const SERIAL_PORT_KEY = 'nanokvm-serial-port'
 const IS_MENU_OPEN_KEY = 'nanokvm-is-menu-open'
@@ -86,7 +89,7 @@ export function getVideoScale(): number | null {
   if (scale === null) return null
 
   const value = Number(scale)
-  // 0 是「自动」的合法值，不能用真值判断过滤掉。
+  // 0 是「自动」的合法取值，不能用真值判断过滤掉。
   return Number.isFinite(value) && value >= 0 ? value : null
 }
 
@@ -163,6 +166,32 @@ export function setSerialPort(port: SerialPortRecord): void {
 /** 用户主动断开串口后清除记录，避免下次启动自动连回同一个端口。 */
 export function clearSerialPort(): void {
   localStorage.removeItem(SERIAL_PORT_KEY)
+}
+
+export function getCaptureMode(): boolean {
+  return localStorage.getItem(CAPTURE_MODE_KEY) === 'true'
+}
+
+export function setCaptureMode(enabled: boolean): void {
+  localStorage.setItem(CAPTURE_MODE_KEY, enabled ? 'true' : 'false')
+}
+
+export function getCaptureDevice(): string {
+  return localStorage.getItem(CAPTURE_DEVICE_KEY) || ''
+}
+
+export function setCaptureDevice(name: string): void {
+  localStorage.setItem(CAPTURE_DEVICE_KEY, name)
+}
+
+export function getSharpness(): number {
+  const raw = localStorage.getItem(SHARPNESS_KEY)
+  const value = Number(raw)
+  return raw !== null && Number.isFinite(value) ? value : 0.5
+}
+
+export function setSharpness(value: number): void {
+  localStorage.setItem(SHARPNESS_KEY, String(value))
 }
 
 export function getBaudRate(): number {
@@ -271,6 +300,9 @@ export function clearAllSettings(): void {
   localStorage.removeItem(VIDEO_RESOLUTION_KEY)
   localStorage.removeItem(CUSTOM_RESOLUTION_KEY)
   localStorage.removeItem(VIDEO_SCALE_KEY)
+  localStorage.removeItem(CAPTURE_MODE_KEY)
+  localStorage.removeItem(CAPTURE_DEVICE_KEY)
+  localStorage.removeItem(SHARPNESS_KEY)
   localStorage.removeItem(VIDEO_ROTATION_KEY)
   localStorage.removeItem(SERIAL_PORT_KEY)
   localStorage.removeItem(IS_MENU_OPEN_KEY)

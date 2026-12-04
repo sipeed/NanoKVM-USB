@@ -16,12 +16,42 @@ pnpm start
 # For Windows
 pnpm build:win
 
-# For MacOS
+# For MacOS (also builds the universal uncompressed-capture helper
+# and, when Xcode CLI tools are available, the optional side-button addon)
 pnpm build:mac
+
+# Build the capture helper alone (arm64 + x86_64 universal binary)
+pnpm build:capture
 
 # For Linux
 pnpm build:linux
 ```
+
+## Uncompressed capture (experimental)
+
+Video → "Uncompressed (exp.)" bypasses `getUserMedia` (which Chromium forces to
+MJPEG at 1080p) and captures raw YUY2 frames instead. Requirements:
+
+- **macOS**: the bundled `resources/nanokvm-capture` helper (`pnpm build:capture`)
+  and Camera permission for NanoKVM-USB in System Settings → Privacy & Security →
+  Camera. Only external USB/HDMI capture devices are offered; the Mac's built-in
+  camera is intentionally excluded.
+- **Windows**: a system `ffmpeg` with DirectShow support on `PATH`, or
+  `FFMPEG_PATH` pointing at it.
+- **Linux**: a system `ffmpeg` with V4L2 support plus read access to
+  `/dev/video*`.
+
+Troubleshooting when enabling the mode reports "no capture device found":
+
+1. macOS: run `resources/nanokvm-capture list` — a `DIAG {...}` line on stderr
+   lists the camera authorization status and every video device the system
+   reports (name + transport). If `cameraAuth` is not `authorized`, grant camera
+   permission to the app.
+2. Windows: `ffmpeg -list_devices true -f dshow -i dummy`.
+3. Linux: `ffmpeg -f v4l2 -list_formats all -i /dev/video0` and `ls /dev/video*`.
+
+The error toast/log now includes the capture backend's diagnosis (permission,
+missing ffmpeg, empty device list) instead of a bare "no capture device found".
 
 ## MacOS w/Logi Options+ Mouse Side-Button Support (optional)
 

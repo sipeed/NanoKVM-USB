@@ -1,9 +1,16 @@
-import type { MediaKind, PlatformAdapter, UpdaterAdapter } from '@nanokvm/core'
+import type { CaptureAdapter, MediaKind, PlatformAdapter, UpdaterAdapter } from '@nanokvm/core'
 
 import { IpcSerialTransport } from './ipc-transport'
 
 export class DesktopPlatform implements PlatformAdapter {
   readonly transport = new IpcSerialTransport()
+
+  readonly capture: CaptureAdapter = {
+    listDevices: () => window.api.capture.listDevices(),
+    start: (options) => window.api.capture.start(options),
+    stop: () => window.api.capture.stop(),
+    onError: (callback) => window.api.capture.onError(callback)
+  }
 
   readonly updater: UpdaterAdapter = {
     check: () => window.api.updater.check(),

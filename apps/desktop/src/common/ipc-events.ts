@@ -12,6 +12,12 @@ export enum IpcEvents {
   SERIAL_WRITE = 'serial-write',
   SERIAL_DISCONNECTED = 'serial-disconnected',
 
+  // 无压缩采集（uncompressed capture）
+  GET_CAPTURE_DEVICES = 'get-capture-devices',
+  START_CAPTURE = 'start-capture',
+  STOP_CAPTURE = 'stop-capture',
+  CAPTURE_PORT = 'capture-port',
+  CAPTURE_ERROR = 'capture-error',
   UPDATE_AVAILABLE = 'update-available',
   UPDATE_NOT_AVAILABLE = 'update-not-available',
   UPDATE_ERROR = 'update-error',

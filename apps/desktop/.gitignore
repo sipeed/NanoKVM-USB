@@ -10,3 +10,7 @@ out
 
 native/**/build/
 resources/native/*.node
+
+# compiled native capture helper (pnpm build:capture)
+resources/nanokvm-capture
+*.tsbuildinfo

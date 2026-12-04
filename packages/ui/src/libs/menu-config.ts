@@ -11,7 +11,14 @@ export type MenuItemId =
   | 'fullscreen'
 
 // Submenu item identifiers (grouped by parent)
-export type VideoSubItemId = 'video.resolution' | 'video.rotation' | 'video.scale' | 'video.device'
+export type VideoSubItemId =
+  | 'video.resolution'
+  | 'video.rotation'
+  | 'video.scale'
+  | 'video.device'
+  | 'video.capture'
+  | 'video.captureDevice'
+  | 'video.sharpness'
 export type KeyboardSubItemId =
   | 'keyboard.paste'
   | 'keyboard.pasteWithDialog'
@@ -57,7 +64,10 @@ export const DEFAULT_VIDEO_SUB_ITEMS: VideoSubItemId[] = [
   'video.resolution',
   'video.rotation',
   'video.scale',
-  'video.device'
+  'video.device',
+  'video.capture',
+  'video.captureDevice',
+  'video.sharpness'
 ]
 export const DEFAULT_KEYBOARD_SUB_ITEMS: KeyboardSubItemId[] = [
   'keyboard.paste',
@@ -223,6 +233,30 @@ export const SUB_MENU_ITEMS_META: SubMenuItemMeta[] = [
     parent: 'video',
     labelKey: 'video.device.title',
     defaultLabel: 'Device',
+    isProtected: false,
+    requiresSerial: false
+  },
+  {
+    id: 'video.capture',
+    parent: 'video',
+    labelKey: 'video.capture',
+    defaultLabel: 'Uncompressed (exp.)',
+    isProtected: false,
+    requiresSerial: false
+  },
+  {
+    id: 'video.captureDevice',
+    parent: 'video',
+    labelKey: 'video.captureDevice',
+    defaultLabel: 'Capture Device',
+    isProtected: false,
+    requiresSerial: false
+  },
+  {
+    id: 'video.sharpness',
+    parent: 'video',
+    labelKey: 'video.sharpness',
+    defaultLabel: 'Sharpness',
     isProtected: false,
     requiresSerial: false
   },

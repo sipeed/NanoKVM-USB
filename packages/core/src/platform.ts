@@ -17,6 +17,34 @@ export interface UpdaterAdapter {
   onError(callback: () => void): () => void
 }
 
+/** 无压缩采集设备（桌面端原生 helper 枚举） */
+export interface CaptureDeviceInfo {
+  index: number
+  name: string
+}
+
+/** 启动无压缩采集的参数 */
+export interface CaptureStartOptions {
+  deviceName?: string
+  deviceIndex?: number
+  width: number
+  height: number
+  fps: number
+  requestId?: number
+}
+
+/**
+ * 桌面端无压缩采集能力；浏览器端不提供（`platform.capture` 为 undefined）。
+ *
+ * 帧数据通过 MessagePort 直传渲染层，这里只暴露控制面。
+ */
+export interface CaptureAdapter {
+  listDevices(): Promise<CaptureDeviceInfo[]>
+  start(options: CaptureStartOptions): Promise<void>
+  stop(): Promise<void>
+  onError(callback: (message: string) => void): () => void
+}
+
 /**
  * 平台适配器：宿主（Electron / 浏览器）向共享渲染层暴露的全部能力。
  *
@@ -39,4 +67,7 @@ export interface PlatformAdapter {
 
   /** 桌面端自动更新；浏览器端不提供 */
   readonly updater?: UpdaterAdapter
+
+  /** 桌面端无压缩采集；浏览器端不提供 */
+  readonly capture?: CaptureAdapter
 }

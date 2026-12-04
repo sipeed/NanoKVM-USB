@@ -5,7 +5,7 @@ import { useAtom, useAtomValue } from 'jotai'
 import { VideoIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { resolutionAtom, videoDeviceIdAtom } from '@/jotai/device.ts'
+import { captureModeAtom, resolutionAtom, videoDeviceIdAtom } from '@/jotai/device.ts'
 import { camera } from '@/libs/media/camera'
 import * as storage from '@/libs/storage'
 import type { MediaDevice } from '@/types'
@@ -14,14 +14,20 @@ export const Device = () => {
   const { t } = useTranslation()
 
   const resolution = useAtomValue(resolutionAtom)
+  const captureMode = useAtomValue(captureModeAtom)
   const [videoDeviceId, setVideoDeviceId] = useAtom(videoDeviceIdAtom)
 
   const [devices, setDevices] = useState<MediaDevice[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
   useEffect(() => {
-    getDevices()
-  }, [])
+    // In capture mode the native helper owns the device: don't touch
+    // getUserMedia (even enumerating here opens the camera briefly); the
+    // Capture Device picker is shown instead.
+    if (!captureMode) getDevices()
+  }, [captureMode])
+
+  if (captureMode) return null
 
   async function getDevices() {
     try {

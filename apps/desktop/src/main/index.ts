@@ -40,7 +40,10 @@ function createWindow(): void {
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false
+      sandbox: false,
+      // Keep the capture canvas (rAF-driven) updating when the window is not
+      // focused — a KVM is often in the background while you use the target.
+      backgroundThrottling: false
     }
   })
 
@@ -110,6 +113,8 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin' && !is.dev) installMacApplicationMenu()
 
   createWindow()
+  // 必须在 createWindow() 之后注册：registerCapture 需要真实的 mainWindow 做发送方校验
+  events.registerCapture(mainWindow)
   setupSideButtonForwarding(mainWindow)
 
   events.registerUpdater(mainWindow)

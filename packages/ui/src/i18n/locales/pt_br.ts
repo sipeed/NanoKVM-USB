@@ -12,7 +12,8 @@ const pt_br = {
       selectVideo: 'Selecione um dispositivo de vídeo de entrada',
       selectSerial: 'Selecione um dispositivo serial',
       preview: 'Somente visualização',
-      previewHint: 'Visualizar o vídeo sem conexão serial. Teclado e mouse não estarão disponíveis.',
+      previewHint:
+        'Visualizar o vídeo sem conexão serial. Teclado e mouse não estarão disponíveis.',
       disconnectSerial: 'Desconectar serial'
     },
     menu: {
@@ -23,6 +24,10 @@ const pt_br = {
     video: {
       resolution: 'Resolução',
       customResolution: 'Personalizada',
+      capture: 'Sem compressão (exp.)',
+      captureFailed: 'Falha na captura sem compressão',
+      captureDevice: 'Dispositivo de captura',
+      sharpness: 'Nitidez',
       device: 'Dispositivo',
       custom: {
         title: 'Resolução Personalizada',

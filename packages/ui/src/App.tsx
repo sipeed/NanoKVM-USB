@@ -1,7 +1,7 @@
-import { CSSProperties, useEffect, useMemo, useState } from 'react'
-import { Alert, Result, Spin } from 'antd'
+import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
+import { Alert, message, Result, Spin } from 'antd'
 import clsx from 'clsx'
-import { useAtomValue, useSetAtom } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useTranslation } from 'react-i18next'
 import { useMediaQuery } from 'react-responsive'
 
@@ -12,11 +12,14 @@ import { Mouse } from '@/components/mouse'
 import { PasteDialog, pasteStateAtom } from '@/components/paste-dialog'
 import { VirtualKeyboard } from '@/components/virtual-keyboard'
 import {
+  captureDeviceAtom,
+  captureModeAtom,
   deviceModalOpenAtom,
   previewModeAtom,
   resolutionAtom,
   serialPortAtom,
   serialStateAtom,
+  sharpnessAtom,
   videoDeviceIdAtom,
   videoRotationAtom,
   videoScaleAtom,
@@ -24,6 +27,7 @@ import {
 } from '@/jotai/device.ts'
 import { isKeyboardEnableAtom, targetKeyboardLayoutAtom } from '@/jotai/keyboard.ts'
 import { mouseModeAtom, mouseStyleAtom } from '@/jotai/mouse.ts'
+import { captureCamera } from '@/libs/capture/capture-camera'
 import { camera } from '@/libs/media/camera'
 import { checkPermission, requestCameraPermission } from '@/libs/media/permission.ts'
 import * as storage from '@/libs/storage'
@@ -39,22 +43,35 @@ export const App = () => {
   const mouseStyle = useAtomValue(mouseStyleAtom)
   const mouseMode = useAtomValue(mouseModeAtom)
   const videoScale = useAtomValue(videoScaleAtom)
-  const videoState = useAtomValue(videoStateAtom)
+  const [videoState, setVideoState] = useAtom(videoStateAtom)
   const videoRotation = useAtomValue(videoRotationAtom)
   const serialState = useAtomValue(serialStateAtom)
   const isKeyboardEnable = useAtomValue(isKeyboardEnableAtom)
-  const previewMode = useAtomValue(previewModeAtom)
-  const setDeviceModalOpen = useSetAtom(deviceModalOpenAtom)
   const targetLayout = useAtomValue(targetKeyboardLayoutAtom)
   const setPasteState = useSetAtom(pasteStateAtom)
 
-  const setResolution = useSetAtom(resolutionAtom)
-  const setVideoState = useSetAtom(videoStateAtom)
+  const [resolution, setResolution] = useAtom(resolutionAtom)
+  const [captureMode, setCaptureMode] = useAtom(captureModeAtom)
+  const [captureDevice, setCaptureDevice] = useAtom(captureDeviceAtom)
+  const [sharpness, setSharpness] = useAtom(sharpnessAtom)
+  const previewMode = useAtomValue(previewModeAtom)
+  const setDeviceModalOpen = useSetAtom(deviceModalOpenAtom)
+
   const setVideoDeviceId = useSetAtom(videoDeviceIdAtom)
   const setSerialState = useSetAtom(serialStateAtom)
   const setSerialPort = useSetAtom(serialPortAtom)
 
   const [state, setState] = useState<State>('loading')
+  const [captureNonce, setCaptureNonce] = useState(0)
+  // True while the uncompressed-capture path owns the video device, so turning
+  // it off knows it must reopen the regular camera.
+  const wasCaptureRef = useRef(false)
+  // Restoring the camera must not restart when the resolution changes; read
+  // the latest atom value instead of closing over an outdated one.
+  const resolutionRef = useRef<Resolution>(resolution)
+  useEffect(() => {
+    resolutionRef.current = resolution
+  }, [resolution])
 
   const shouldSwapDimensions = videoRotation === 90 || videoRotation === 270
 
@@ -102,6 +119,10 @@ export const App = () => {
       setResolution(resolution)
     }
 
+    setCaptureMode(storage.getCaptureMode())
+    setCaptureDevice(storage.getCaptureDevice())
+    setSharpness(storage.getSharpness())
+
     const unsubscribe = getPlatform().transport.onDisconnect(() => {
       setVideoState('disconnected')
       setVideoDeviceId('')
@@ -115,11 +136,168 @@ export const App = () => {
     return () => {
       unsubscribe()
       camera.close()
+      void captureCamera.close()
       getPlatform()
         .transport.close()
         .catch(() => {})
     }
   }, [])
+
+  // Drive the uncompressed-capture path while capture mode is on. Depends on
+  // `resolution`/`captureDevice` so changing either cleanly restarts the
+  // session; the cleanup always releases the native helper first.
+  useEffect(() => {
+    if (state !== 'success' || !getPlatform().capture || !captureMode) return
+
+    wasCaptureRef.current = true
+    camera.close()
+
+    const canvas = document.getElementById('video') as HTMLCanvasElement | null
+    if (!canvas) return
+
+    let cancelled = false
+    captureCamera
+      .open({
+        canvas,
+        width: resolution.width,
+        height: resolution.height,
+        fps: fpsFor(resolution.width, resolution.height),
+        deviceName: captureDevice || undefined,
+        sharpness,
+        onError: (msg) => {
+          if (cancelled) return
+          if (/video mode changed/i.test(msg)) {
+            // HDMI source resolution changed — restart at the new mode
+            setTimeout(() => {
+              if (!cancelled) setCaptureNonce((n) => n + 1)
+            }, 500)
+          } else {
+            failCapture(msg)
+          }
+        }
+      })
+      .then(() => {
+        if (!cancelled) setVideoState('connected')
+      })
+      .catch((err) => {
+        if (!cancelled) failCapture(err instanceof Error ? err.message : String(err))
+      })
+
+    return (): void => {
+      cancelled = true
+      void captureCamera.close()
+    }
+  }, [captureMode, state, resolution, captureDevice, captureNonce])
+
+  // Capture -> normal: the helper keeps the UVC device busy until stop()
+  // finishes, so release it first and only then reopen the camera the user had
+  // already chosen. This effect deliberately depends only on the mode switch:
+  // a resolution/scale change while the camera is being restored must not
+  // cancel the recovery and leave the <video> element without a stream.
+  useEffect(() => {
+    if (state !== 'success' || !getPlatform().capture || captureMode) return
+    if (!wasCaptureRef.current) return
+
+    wasCaptureRef.current = false
+    let cancelled = false
+    void (async () => {
+      await captureCamera.close()
+      if (cancelled) return
+
+      if (await reopenCamera(() => cancelled)) return
+      if (cancelled) return
+
+      // The previously selected device is gone: fall back to any available
+      // camera once before surfacing the device modal.
+      if (await openFirstAvailableCamera(() => cancelled)) return
+      if (cancelled) return
+
+      message.error(t('camera.failed'))
+      setVideoState('disconnected')
+    })()
+
+    return (): void => {
+      cancelled = true
+    }
+  }, [captureMode, state])
+
+  // Uncompressed frames are structured-clone copied across processes; past
+  // ~150 MB/s the copies crowd out input IPC on both event loops (1080p60 is
+  // ~250 MB/s and keyboard/mouse go unresponsive). Highest fps within budget:
+  // 720p -> 60, 1080p -> 30. The device only offers 10/20/30/50/60.
+  function fpsFor(width: number, height: number): number {
+    const budget = 150e6
+    return [60, 50, 30, 20, 10].find((fps) => width * height * 2 * fps <= budget) || 10
+  }
+
+  // A capture failure must not kill the UI — report it and fall back to the
+  // regular camera path; serial (keyboard/mouse) is unaffected.
+  function failCapture(msg: string): void {
+    console.error('capture error:', msg)
+    message.error(`${t('video.captureFailed')}: ${msg.slice(0, 300)}`, 8)
+    setCaptureMode(false)
+    storage.setCaptureMode(false)
+  }
+
+  function delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms))
+  }
+
+  /** Reopen the camera that was in use before capture mode was enabled. */
+  async function reopenCamera(shouldAbort: () => boolean): Promise<boolean> {
+    const videoId = storage.getVideoDevice()
+    if (!videoId) return false
+
+    // The capture helper can take a few hundred ms to release the device; retry
+    // briefly instead of immediately declaring the video disconnected.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (shouldAbort()) return false
+      try {
+        const { width, height } = resolutionRef.current
+        await camera.open(videoId, width, height, camera.audioId || undefined)
+        const video = document.getElementById('video') as HTMLVideoElement | null
+        if (shouldAbort()) {
+          camera.close()
+          return false
+        }
+        if (!video) return false
+        video.srcObject = camera.getStream()
+        setVideoState('connected')
+        return true
+      } catch (err) {
+        console.warn(`camera reopen failed (attempt ${attempt + 1}/3):`, err)
+        await delay(250 * (attempt + 1))
+      }
+    }
+    return false
+  }
+
+  /** Last-resort fallback when the previously used camera no longer exists. */
+  async function openFirstAvailableCamera(shouldAbort: () => boolean): Promise<boolean> {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices()
+      const cameraDevice = devices.find((device) => device.kind === 'videoinput' && device.deviceId)
+      if (!cameraDevice || shouldAbort()) return false
+
+      const { width, height } = resolutionRef.current
+      await camera.open(cameraDevice.deviceId, width, height)
+      if (shouldAbort()) {
+        camera.close()
+        return false
+      }
+
+      const video = document.getElementById('video') as HTMLVideoElement | null
+      if (!video) return false
+      video.srcObject = camera.getStream()
+      setVideoDeviceId(cameraDevice.deviceId)
+      storage.setVideoDevice(cameraDevice.deviceId)
+      setVideoState('connected')
+      return true
+    } catch (err) {
+      console.warn('fallback camera open failed:', err)
+      return false
+    }
+  }
 
   const videoStyle = useMemo(() => {
     const baseStyle: CSSProperties = {
@@ -178,6 +356,13 @@ export const App = () => {
     )
   }
 
+  const videoClassName = clsx(
+    'block select-none',
+    shouldSwapDimensions ? 'min-h-[640px] min-w-[360px]' : 'min-h-[360px] min-w-[640px]',
+    mouseMode === 'relative' ? 'cursor-none' : mouseStyle,
+    videoState === 'connected' ? 'opacity-100' : 'opacity-0'
+  )
+
   return (
     <>
       <DeviceModal />
@@ -192,25 +377,20 @@ export const App = () => {
 
           {serialState === 'connected' && (
             <>
-              <Mouse />
-              {isKeyboardEnable && <Keyboard />}
+              {/* Remount on capture toggle so listeners re-bind to the swapped
+                  <video>/<canvas> element (same id, different DOM node). */}
+              <Mouse key={captureMode ? 'mouse-canvas' : 'mouse-video'} />
+              {isKeyboardEnable && <Keyboard key={captureMode ? 'kbd-canvas' : 'kbd-video'} />}
             </>
           )}
         </>
       )}
 
-      <video
-        id="video"
-        className={clsx(
-          'block select-none',
-          shouldSwapDimensions ? 'min-h-[640px] min-w-[360px]' : 'min-h-[360px] min-w-[640px]',
-          mouseMode === 'relative' ? 'cursor-none' : mouseStyle,
-          videoState === 'connected' ? 'opacity-100' : 'opacity-0'
-        )}
-        style={videoStyle}
-        autoPlay
-        playsInline
-      />
+      {captureMode ? (
+        <canvas id="video" className={videoClassName} style={videoStyle} />
+      ) : (
+        <video id="video" className={videoClassName} style={videoStyle} autoPlay playsInline />
+      )}
 
       <VirtualKeyboard isBigScreen={isBigScreen} />
       <PasteDialog />

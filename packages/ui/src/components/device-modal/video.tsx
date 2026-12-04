@@ -53,6 +53,10 @@ export const Video = ({ setErrMsg }: VideoProps) => {
       setDevices(mediaDevices)
 
       if (autoOpen && videoState !== 'connected') {
+        // Capture mode owns the device via the native helper (App.tsx) — don't
+        // also open it through getUserMedia at startup.
+        if (storage.getCaptureMode()) return
+
         const savedId = storage.getVideoDevice()
         if (!savedId) return
 

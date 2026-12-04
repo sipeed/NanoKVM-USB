@@ -15,14 +15,15 @@ import {
   MousePointerIcon,
   MoveVerticalIcon,
   RotateCwIcon,
-  VideoIcon
+  VideoIcon,
+  WandSparklesIcon,
+  ZapIcon
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { pasteStateAtom } from '@/components/paste-dialog'
 import { isKeyboardOpenAtom } from '@/jotai/keyboard'
 import { LayoutMissingError } from '@/libs/keyboard/typing'
-import { getLayoutById } from '@/libs/keyboard/layouts'
 import type { SubMenuItemId } from '@/libs/menu-config'
 import { getSubMenuItemMeta } from '@/libs/menu-config'
 import * as storage from '@/libs/storage'
@@ -35,10 +36,13 @@ import { Jiggler } from './mouse/jiggler'
 import { Mode } from './mouse/mode'
 import { Speed } from './mouse/speed'
 import { Style } from './mouse/style'
+import { Capture } from './video/capture'
+import { CaptureDevice } from './video/capture-device'
 import { Device } from './video/device'
 import { Resolution } from './video/resolution'
 import { Rotation } from './video/rotation'
 import { Scale } from './video/scale'
+import { Sharpness } from './video/sharpness'
 
 // Icon mapping for each submenu item
 const ITEM_ICONS: Record<SubMenuItemId, ReactNode> = {
@@ -46,6 +50,9 @@ const ITEM_ICONS: Record<SubMenuItemId, ReactNode> = {
   'video.rotation': <RotateCwIcon size={18} />,
   'video.scale': <MaximizeIcon size={18} />,
   'video.device': <VideoIcon size={18} />,
+  'video.capture': <ZapIcon size={18} />,
+  'video.captureDevice': <VideoIcon size={18} />,
+  'video.sharpness': <WandSparklesIcon size={18} />,
   'keyboard.paste': <ClipboardIcon size={18} />,
   'keyboard.pasteWithDialog': <ClipboardPasteIcon size={18} />,
   'keyboard.loginHelper': <KeyRoundIcon size={18} />,
@@ -64,6 +71,9 @@ const POPOVER_COMPONENTS: Partial<Record<SubMenuItemId, FC>> = {
   'video.rotation': Rotation,
   'video.scale': Scale,
   'video.device': Device,
+  'video.capture': Capture,
+  'video.captureDevice': CaptureDevice,
+  'video.sharpness': Sharpness,
   'mouse.style': Style,
   'mouse.mode': Mode,
   'mouse.direction': Direction,

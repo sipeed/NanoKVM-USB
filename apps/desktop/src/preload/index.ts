@@ -6,6 +6,13 @@ import type { UpdaterInfo } from '@nanokvm/core'
 import type { DesktopApi } from '../common/ipc-api'
 import { IpcEvents } from '../common/ipc-events'
 
+// MessagePorts cannot cross the contextBridge, so the capture channel's port is
+// forwarded into the page via window.postMessage (with transfer). The renderer
+// validates the message type and the requestId before attaching.
+ipcRenderer.on(IpcEvents.CAPTURE_PORT, (e, meta) => {
+  window.postMessage({ type: 'capture-port', meta }, '*', e.ports)
+})
+
 function subscribe(channel: IpcEvents, listener: (...args: unknown[]) => void): () => void {
   const wrapped = (_event: IpcRendererEvent, ...args: unknown[]): void => {
     listener(...args)
@@ -34,6 +41,13 @@ const api: DesktopApi = {
     read: (minSize, timeoutMs) => ipcRenderer.invoke(IpcEvents.SERIAL_READ, minSize, timeoutMs),
     write: (data) => ipcRenderer.invoke(IpcEvents.SERIAL_WRITE, data),
     onDisconnected: (callback) => subscribe(IpcEvents.SERIAL_DISCONNECTED, () => callback())
+  },
+  capture: {
+    listDevices: () => ipcRenderer.invoke(IpcEvents.GET_CAPTURE_DEVICES),
+    start: (options) => ipcRenderer.invoke(IpcEvents.START_CAPTURE, options),
+    stop: () => ipcRenderer.invoke(IpcEvents.STOP_CAPTURE),
+    onError: (callback) =>
+      subscribe(IpcEvents.CAPTURE_ERROR, (message) => callback(message as string))
   },
   updater: {
     check: () => ipcRenderer.invoke(IpcEvents.CHECK_FOR_UPDATES),

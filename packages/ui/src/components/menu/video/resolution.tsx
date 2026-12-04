@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Button, Divider, InputNumber, Modal, Popover } from 'antd'
 import clsx from 'clsx'
-import { useAtom, useSetAtom } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { MonitorIcon, Trash2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { resolutionAtom } from '@/jotai/device.ts'
+import { captureModeAtom, resolutionAtom } from '@/jotai/device.ts'
 import { isKeyboardEnableAtom } from '@/jotai/keyboard.ts'
 import { camera } from '@/libs/media/camera.ts'
 import * as storage from '@/libs/storage'
@@ -13,6 +13,7 @@ import type { Resolution as VideoResolution } from '@/types'
 
 export const Resolution = () => {
   const { t } = useTranslation()
+  const captureMode = useAtomValue(captureModeAtom)
   const setIsKeyboardEnable = useSetAtom(isKeyboardEnableAtom)
   const [resolution, setResolution] = useAtom(resolutionAtom)
 
@@ -71,6 +72,16 @@ export const Resolution = () => {
   }
 
   async function updateResolution(w: number, h: number) {
+    // In capture mode the native helper owns the device; only update the
+    // persisted/atom resolution and let App.tsx restart the capture session.
+    // Touching getUserMedia here would fight the helper for the device.
+    if (captureMode) {
+      setResolution({ width: w, height: h })
+      storage.setVideoResolution(w, h)
+      setIsOpen(false)
+      return
+    }
+
     try {
       await camera.updateResolution(w, h)
     } catch (err) {
@@ -78,9 +89,11 @@ export const Resolution = () => {
       return
     }
 
-    const video = document.getElementById('video') as HTMLVideoElement
-    if (!video) return
-    video.srcObject = camera.getStream()
+    // 重开采集流后必须把新流挂回 <video>，否则画面停留在旧流（黑屏/卡住）
+    const video = document.getElementById('video') as HTMLVideoElement | null
+    if (video) {
+      video.srcObject = camera.getStream()
+    }
 
     setResolution({ width: w, height: h })
     storage.setVideoResolution(w, h)

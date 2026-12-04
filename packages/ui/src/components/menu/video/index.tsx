@@ -7,16 +7,22 @@ import { useTranslation } from 'react-i18next'
 import { menuConfigAtom } from '@/jotai/device.ts'
 
 import { MenuTooltip } from '../menu-tooltip'
+import { CaptureDevice } from './capture-device.tsx'
+import { Capture } from './capture.tsx'
 import { Device } from './device.tsx'
 import { Resolution } from './resolution.tsx'
 import { Rotation } from './rotation.tsx'
 import { Scale } from './scale.tsx'
+import { Sharpness } from './sharpness.tsx'
 
 const VIDEO_ITEMS: Record<string, FC> = {
   'video.resolution': Resolution,
   'video.rotation': Rotation,
   'video.scale': Scale,
-  'video.device': Device
+  'video.device': Device,
+  'video.capture': Capture,
+  'video.captureDevice': CaptureDevice,
+  'video.sharpness': Sharpness
 }
 
 export const Video = () => {

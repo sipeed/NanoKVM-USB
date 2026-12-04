@@ -1,4 +1,10 @@
-import type { MediaKind, SerialPortInfo, UpdaterInfo } from '@nanokvm/core'
+import type {
+  CaptureDeviceInfo,
+  CaptureStartOptions,
+  MediaKind,
+  SerialPortInfo,
+  UpdaterInfo
+} from '@nanokvm/core'
 
 /**
  * 桌面端 preload 通过 `window.api` 暴露给渲染层的类型化契约。
@@ -18,6 +24,12 @@ export interface DesktopApi {
     read(minSize: number, timeoutMs?: number): Promise<number[]>
     write(data: number[]): Promise<void>
     onDisconnected(callback: () => void): () => void
+  }
+  capture: {
+    listDevices(): Promise<CaptureDeviceInfo[]>
+    start(options: CaptureStartOptions): Promise<void>
+    stop(): Promise<void>
+    onError(callback: (message: string) => void): () => void
   }
   updater: {
     check(): Promise<UpdaterInfo | null>
