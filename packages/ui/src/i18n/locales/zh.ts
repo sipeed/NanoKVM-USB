@@ -19,6 +19,11 @@ const zh = {
       connectSerial: '连接串口'
     },
     menu: {
+      video: '视频',
+      audio: '音频',
+      recorder: '录制',
+      fullscreen: '全屏',
+      settings: '设置',
       serial: '串口',
       keyboard: '键盘',
       mouse: '鼠标',
@@ -105,6 +110,9 @@ const zh = {
       keyboardLayout: {
         title: '目标键盘布局',
         experimental: '非 US 布局为实验性功能：Windows 被控机上部分字符可能输入错误。'
+      },
+      tooltips: {
+        title: '显示提示'
       },
       pasteSpeed: {
         title: '粘贴速度'

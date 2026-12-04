@@ -21,6 +21,11 @@ const en = {
       connectSerial: 'Connect serial'
     },
     menu: {
+      video: 'Video',
+      audio: 'Audio',
+      recorder: 'Recorder',
+      fullscreen: 'Fullscreen',
+      settings: 'Settings',
       serial: 'Serial',
       keyboard: 'Keyboard',
       mouse: 'Mouse',
@@ -122,6 +127,9 @@ const en = {
         title: 'Keyboard Layout',
         experimental:
           'Non-US layouts are experimental: some characters may be typed incorrectly on Windows targets.'
+      },
+      tooltips: {
+        title: 'Show Tooltips'
       },
       pasteSpeed: {
         title: 'Paste Speed'

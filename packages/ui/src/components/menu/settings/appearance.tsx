@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import languages from '@/i18n/languages'
 import { getIsMenuOpen, setIsMenuOpen, setLanguage } from '@/libs/storage'
 
+import { TooltipsSetting } from './tooltips'
+
 export const Appearance = () => {
   const { t, i18n } = useTranslation()
 
@@ -63,6 +65,9 @@ export const Appearance = () => {
 
         <Switch value={isMenuOpen} onChange={toggleMenu} />
       </div>
+
+      {/* tooltips */}
+      <TooltipsSetting />
     </>
   )
 }

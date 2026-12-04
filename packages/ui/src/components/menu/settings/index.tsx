@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import * as storage from '@/libs/storage'
 import { getPlatform } from '@/services'
 
+import { MenuTooltip } from '../menu-tooltip'
 import { About } from './about'
 import { Appearance } from './appearance'
 import { KeyboardSettings } from './keyboard'
@@ -68,12 +69,14 @@ export const Settings = () => {
 
   return (
     <>
-      <div
-        className="flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded text-neutral-300 hover:bg-neutral-700/50 hover:text-white"
-        onClick={() => setIsModalOpen(true)}
-      >
-        <SettingsIcon size={18} />
-      </div>
+      <MenuTooltip title={t('menu.settings', 'Settings')}>
+        <div
+          className="flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded text-neutral-300 hover:bg-neutral-700/50 hover:text-white"
+          onClick={() => setIsModalOpen(true)}
+        >
+          <SettingsIcon size={18} />
+        </div>
+      </MenuTooltip>
 
       <Modal
         open={isModalOpen}

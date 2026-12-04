@@ -18,6 +18,7 @@ const AUTO_RECONNECT_KEY = 'nanokvm-usb-auto-reconnect'
 const SKIP_UPDATE_KEY = 'nano-kvm-check-update'
 const TARGET_KEYBOARD_LAYOUT_KEY = 'nanokvm-usb-target-keyboard-layout'
 const PASTE_SPEED_KEY = 'nanokvm-usb-paste-speed'
+const SHOW_TOOLTIPS_KEY = 'nanokvm-usb-show-tooltips'
 
 /**
  * 桌面端历史 key 为复数形式，浏览器端为单数。读取时两者兼容，写入统一用单数。
@@ -233,6 +234,16 @@ export function clearAllSettings(): void {
   localStorage.removeItem(LEGACY_KEYBOARD_SHORTCUT_KEY)
   localStorage.removeItem(TARGET_KEYBOARD_LAYOUT_KEY)
   localStorage.removeItem(PASTE_SPEED_KEY)
+  localStorage.removeItem(SHOW_TOOLTIPS_KEY)
+}
+
+export function getShowTooltips(): boolean {
+  const value = localStorage.getItem(SHOW_TOOLTIPS_KEY)
+  return value !== 'false' // Default to true
+}
+
+export function setShowTooltips(show: boolean): void {
+  localStorage.setItem(SHOW_TOOLTIPS_KEY, show ? 'true' : 'false')
 }
 
 // 带过期时间的存储（用于“跳过本次更新”等短期标记）
