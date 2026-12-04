@@ -19,6 +19,8 @@ const SKIP_UPDATE_KEY = 'nano-kvm-check-update'
 const TARGET_KEYBOARD_LAYOUT_KEY = 'nanokvm-usb-target-keyboard-layout'
 const PASTE_SPEED_KEY = 'nanokvm-usb-paste-speed'
 const SHOW_TOOLTIPS_KEY = 'nanokvm-usb-show-tooltips'
+const MENU_ORIENTATION_KEY = 'nanokvm-usb-menu-orientation'
+const MENU_CONFIG_KEY = 'nanokvm-usb-menu-config'
 
 /**
  * 桌面端历史 key 为复数形式，浏览器端为单数。读取时两者兼容，写入统一用单数。
@@ -235,6 +237,25 @@ export function clearAllSettings(): void {
   localStorage.removeItem(TARGET_KEYBOARD_LAYOUT_KEY)
   localStorage.removeItem(PASTE_SPEED_KEY)
   localStorage.removeItem(SHOW_TOOLTIPS_KEY)
+  localStorage.removeItem(MENU_ORIENTATION_KEY)
+  localStorage.removeItem(MENU_CONFIG_KEY)
+}
+
+export function getMenuOrientation(): 'horizontal' | 'vertical' {
+  const value = localStorage.getItem(MENU_ORIENTATION_KEY)
+  return value === 'vertical' ? 'vertical' : 'horizontal'
+}
+
+export function setMenuOrientation(orientation: 'horizontal' | 'vertical'): void {
+  localStorage.setItem(MENU_ORIENTATION_KEY, orientation)
+}
+
+export function getMenuConfig(): string | null {
+  return localStorage.getItem(MENU_CONFIG_KEY)
+}
+
+export function setMenuConfig(config: unknown): void {
+  localStorage.setItem(MENU_CONFIG_KEY, JSON.stringify(config))
 }
 
 export function getShowTooltips(): boolean {

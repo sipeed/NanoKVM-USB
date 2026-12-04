@@ -5,6 +5,7 @@ import {
   BadgeInfoIcon,
   CircleArrowUpIcon,
   KeyboardIcon,
+  LayoutGridIcon,
   PaletteIcon,
   RotateCcwIcon,
   SettingsIcon
@@ -18,6 +19,7 @@ import { MenuTooltip } from '../menu-tooltip'
 import { About } from './about'
 import { Appearance } from './appearance'
 import { KeyboardSettings } from './keyboard'
+import { MenuCustomization } from './menu-customization'
 import { Reset } from './reset'
 import { Update } from './update'
 
@@ -46,6 +48,7 @@ export const Settings = () => {
   const tabs = [
     { id: 'appearance', icon: <PaletteIcon size={16} />, component: <Appearance /> },
     { id: 'keyboard', icon: <KeyboardIcon size={16} />, component: <KeyboardSettings /> },
+    { id: 'menu', icon: <LayoutGridIcon size={16} />, component: <MenuCustomization /> },
     ...(updater
       ? [{ id: 'update', icon: <CircleArrowUpIcon size={16} />, component: <Update /> }]
       : []),

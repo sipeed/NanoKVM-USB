@@ -1,7 +1,21 @@
 import { atom } from 'jotai'
 
+import { DEFAULT_MENU_CONFIG, validateMenuConfig, type MenuConfig } from '@/libs/menu-config'
 import * as storage from '@/libs/storage'
 import type { Resolution, Rotation, SerialState, VideoState } from '@/types.ts'
+
+function loadMenuConfig(): MenuConfig {
+  const raw = storage.getMenuConfig()
+  if (!raw) return DEFAULT_MENU_CONFIG
+
+  try {
+    return validateMenuConfig(JSON.parse(raw) as MenuConfig)
+  } catch {
+    return DEFAULT_MENU_CONFIG
+  }
+}
+
+export const menuConfigAtom = atom<MenuConfig>(loadMenuConfig())
 
 export const resolutionAtom = atom<Resolution>({
   width: 1920,

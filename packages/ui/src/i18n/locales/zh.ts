@@ -22,6 +22,7 @@ const zh = {
       video: '视频',
       audio: '音频',
       recorder: '录制',
+      screenshot: '截图',
       fullscreen: '全屏',
       settings: '设置',
       serial: '串口',
@@ -107,6 +108,9 @@ const zh = {
       keyboard: {
         title: '键盘'
       },
+      menu: {
+        title: '菜单'
+      },
       keyboardLayout: {
         title: '目标键盘布局',
         experimental: '非 US 布局为实验性功能：Windows 被控机上部分字符可能输入错误。'
@@ -116,6 +120,19 @@ const zh = {
       },
       pasteSpeed: {
         title: '粘贴速度'
+      },
+      customizeMenu: {
+        title: '自定义菜单',
+        mainMenu: '主菜单',
+        subMenus: '子菜单',
+        hidden: '已隐藏项',
+        hide: '隐藏',
+        show: '显示',
+        promote: '提升到主菜单',
+        demote: '移回子菜单',
+        promoted: '已提升',
+        save: '保存',
+        reset: '恢复默认'
       },
       update: {
         title: '更新',

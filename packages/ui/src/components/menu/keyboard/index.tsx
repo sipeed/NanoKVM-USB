@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { useState, type FC } from 'react'
 import { Popover } from 'antd'
+import { useAtomValue } from 'jotai'
 import { KeyboardIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+
+import { menuConfigAtom } from '@/jotai/device.ts'
 
 import { MenuTooltip } from '../menu-tooltip'
 import { LoginHelper } from './login-helper.tsx'
@@ -10,18 +13,26 @@ import { Paste } from './paste.tsx'
 import { Shortcuts } from './shortcuts'
 import { VirtualKeyboard } from './virtual-keyboard.tsx'
 
+const KEYBOARD_ITEMS: Record<string, FC> = {
+  'keyboard.paste': Paste,
+  'keyboard.pasteWithDialog': PasteWithDialog,
+  'keyboard.loginHelper': LoginHelper,
+  'keyboard.virtualKeyboard': VirtualKeyboard,
+  'keyboard.shortcuts': Shortcuts
+}
+
 export const Keyboard = () => {
   const { t } = useTranslation()
+  const menuConfig = useAtomValue(menuConfigAtom)
 
   const [isPopoverOpen, setIsPopoverOpen] = useState(false)
 
   const content = (
     <div className="flex flex-col space-y-0.5">
-      <Paste />
-      <PasteWithDialog />
-      <LoginHelper />
-      <VirtualKeyboard />
-      <Shortcuts />
+      {menuConfig.subMenus.keyboard.map((itemId) => {
+        const Item = KEYBOARD_ITEMS[itemId]
+        return Item ? <Item key={itemId} /> : null
+      })}
     </div>
   )
 

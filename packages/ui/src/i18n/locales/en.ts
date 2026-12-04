@@ -24,6 +24,7 @@ const en = {
       video: 'Video',
       audio: 'Audio',
       recorder: 'Recorder',
+      screenshot: 'Screenshot',
       fullscreen: 'Fullscreen',
       settings: 'Settings',
       serial: 'Serial',
@@ -123,6 +124,9 @@ const en = {
       keyboard: {
         title: 'Keyboard'
       },
+      menu: {
+        title: 'Menu'
+      },
       keyboardLayout: {
         title: 'Keyboard Layout',
         experimental:
@@ -133,6 +137,19 @@ const en = {
       },
       pasteSpeed: {
         title: 'Paste Speed'
+      },
+      customizeMenu: {
+        title: 'Customize Menu',
+        mainMenu: 'Main menu',
+        subMenus: 'Submenus',
+        hidden: 'Hidden items',
+        hide: 'Hide',
+        show: 'Show',
+        promote: 'Promote to main menu',
+        demote: 'Move back into submenu',
+        promoted: 'promoted',
+        save: 'Save',
+        reset: 'Reset'
       },
       update: {
         title: 'Check for Updates',
