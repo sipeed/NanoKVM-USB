@@ -62,6 +62,11 @@ const zh = {
         save: '保存'
       }
     },
+    screenshot: {
+      fullScreen: '全屏截图',
+      selectArea: '选择区域',
+      dragToSelect: '拖拽选择区域，按 Esc 取消。'
+    },
     mouse: {
       cursor: {
         title: '鼠标指针',

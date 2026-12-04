@@ -78,6 +78,11 @@ const en = {
       pasteFailed: 'Paste failed',
       loginSendFailed: 'Send failed'
     },
+    screenshot: {
+      fullScreen: 'Full Screen',
+      selectArea: 'Select Area',
+      dragToSelect: 'Drag to select area. Press Escape to cancel.'
+    },
     mouse: {
       cursor: {
         title: 'Cursor',
