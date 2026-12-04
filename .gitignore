@@ -24,3 +24,6 @@ release/
 ca.txt
 cae.txt
 .tmp-*
+
+# macOS client build output
+macos/NanoKVM.app/
