@@ -1,0 +1,130 @@
+name: Deploy Browser to usbkvm.sipeed.com
+
+on:
+  release:
+    types: [released]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to deploy'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to deploy (must be a published, non-prerelease release)'
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-browser
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.tag || github.event.release.tag_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: usbkvm-web
+      url: https://usbkvm.sipeed.com
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      OSS_BUCKET: usbkvm-sipeed-com
+      OSS_ENDPOINT: https://oss-cn-shenzhen.aliyuncs.com
+      CDN_DOMAIN: usbkvm.sipeed.com
+      ALIBABA_CLOUD_REGION_ID: cn-shenzhen
+    steps:
+      - name: Check the release is a published stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          info=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}") || {
+            echo "::error::Release ${TAG} not found"; exit 1; }
+          if [ "$(jq -r .draft <<<"$info")" != "false" ] || [ "$(jq -r .prerelease <<<"$info")" != "false" ]; then
+            echo "::error::Release ${TAG} is a draft or prerelease; the website is only deployed for stable releases"
+            exit 1
+          fi
+          echo "Deploying stable release ${TAG}"
+
+      - name: Download browser bundle from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "nanokvm-usb-browser-${TAG}.zip" --dir bundle
+          mkdir site
+          unzip -q "bundle/nanokvm-usb-browser-${TAG}.zip" -d site
+          test -f site/index.html || { echo "::error::index.html missing from browser bundle"; exit 1; }
+          find site -type f | sort
+
+      - name: Configure Alibaba Cloud credentials (OIDC)
+        uses: aliyun/configure-aliyun-credentials-action@v1
+        with:
+          role-to-assume: acs:ram::1824639180648842:role/github-nanokvm-usb-deploy
+          oidc-provider-arn: acs:ram::1824639180648842:oidc-provider/github-actions
+          role-session-name: nanokvm-usb-${{ github.run_id }}
+
+      - name: Setup Aliyun CLI
+        uses: aliyun/setup-aliyun-cli-action@v1
+
+      - name: Check Alibaba Cloud access
+        run: |
+          aliyun sts GetCallerIdentity
+          aliyun oss ls "oss://${OSS_BUCKET}/" -e "$OSS_ENDPOINT" --limited-num 3
+
+      - name: Upload hashed assets (cache 1 year)
+        run: |
+          if [ -d site/assets ]; then
+            aliyun oss cp site/assets "oss://${OSS_BUCKET}/assets/" -r -f -e "$OSS_ENDPOINT" \
+              --meta "Cache-Control:public, max-age=31536000, immutable"
+          fi
+
+      - name: Upload other static files (cache 1 day)
+        run: |
+          cd site
+          find . -type f ! -path './assets/*' ! -name '*.html' -print0 |
+            while IFS= read -r -d '' f; do
+              f="${f#./}"
+              aliyun oss cp "./$f" "oss://${OSS_BUCKET}/${f}" -f -e "$OSS_ENDPOINT" \
+                --meta "Cache-Control:public, max-age=86400"
+            done
+
+      - name: Check entry script is in the bucket
+        run: |
+          asset=$(grep -oE '/assets/index-[^"]+\.js' site/index.html | head -1)
+          test -n "$asset" || { echo "::error::no entry script found in index.html"; exit 1; }
+          aliyun oss stat "oss://${OSS_BUCKET}${asset}" -e "$OSS_ENDPOINT"
+
+      - name: Upload HTML (no-cache)
+        run: |
+          cd site
+          find . -type f -name '*.html' -print0 |
+            while IFS= read -r -d '' f; do
+              f="${f#./}"
+              aliyun oss cp "./$f" "oss://${OSS_BUCKET}/${f}" -f -e "$OSS_ENDPOINT" \
+                --meta "Cache-Control:no-cache"
+            done
+
+      - name: Refresh CDN cache
+        run: |
+          aliyun cdn RefreshObjectCaches --ObjectType File \
+            --ObjectPath "https://${CDN_DOMAIN}/
+          https://${CDN_DOMAIN}/index.html"
+
+      - name: Verify the live site serves this release
+        run: |
+          asset=$(grep -oE '/assets/index-[^"]+\.js' site/index.html | head -1)
+          for _ in 1 2 3 4 5 6; do
+            if curl -fsS "https://${CDN_DOMAIN}/" | grep -qF "$asset"; then
+              curl -fsS -o /dev/null "https://${CDN_DOMAIN}${asset}"
+              echo "https://${CDN_DOMAIN}/ now serves ${asset} (${TAG})"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::https://${CDN_DOMAIN}/ does not reference ${asset} after upload"
+          exit 1
