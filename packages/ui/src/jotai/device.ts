@@ -8,7 +8,8 @@ export const resolutionAtom = atom<Resolution>({
   height: 1080
 })
 
-export const videoScaleAtom = atom<number>(1.0)
+// 0 表示「自动缩放」，是默认值；其余为固定百分比。
+export const videoScaleAtom = atom<number>(storage.getVideoScale() ?? 0)
 
 export const videoRotationAtom = atom<Rotation>(storage.getVideoRotation() ?? 0)
 
@@ -22,3 +23,5 @@ export const serialStateAtom = atom<SerialState>('disconnected')
 export const baudRateAtom = atom<number>(storage.getBaudRate())
 export const autoReconnectAtom = atom<boolean>(storage.getAutoReconnect())
 export const deviceModalOpenAtom = atom<boolean>(true)
+// 用户明确选择「仅预览画面」后置为 true；串口连上或视频断开时自动复位。
+export const previewModeAtom = atom<boolean>(false)

@@ -11,7 +11,10 @@ const de = {
       title: 'USB-Gerät auswählen',
       selectVideo: 'Bitte wähle ein Video-Eingabegerät aus',
       selectSerial: 'Serielles Gerät auswählen',
-      selectBaudRate: 'Bitte wählen Sie die Baudrate'
+      selectBaudRate: 'Bitte wählen Sie die Baudrate',
+      preview: 'Nur Vorschau',
+      previewHint:
+        'Video ohne serielle Verbindung anzeigen. Tastatur und Maus sind nicht verfügbar.'
     },
     menu: {
       serial: 'Seriell',
@@ -110,6 +113,7 @@ const de = {
     serial: {
       notSupported:
         'Seriell nicht unterstützt. Bitte benutze den Desktop Chrome Browser um Maus und Tastatur zu verwenden.',
+      notConnected: 'Serielle Verbindung nicht hergestellt. Klicken zum Verbinden.',
       failed: 'Verbindung zu Seriell fehlgeschlagen. Bitte erneut versuchen'
     }
   }

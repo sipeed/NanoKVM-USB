@@ -10,7 +10,10 @@ const pl = {
     modal: {
       title: 'Wybierz urządzenie USB',
       selectVideo: 'Wybierz urządzenie wejścia wideo',
-      selectSerial: 'Wybierz urządzenie portu szeregowego'
+      selectSerial: 'Wybierz urządzenie portu szeregowego',
+      preview: 'Tylko podgląd',
+      previewHint:
+        'Podgląd obrazu bez połączenia z portem szeregowym. Klawiatura i mysz będą niedostępne.'
     },
     menu: {
       serial: 'Port szeregowy',
@@ -88,6 +91,7 @@ const pl = {
     serial: {
       notSupported:
         'Przeglądarka nie obsługuje portu szeregowego. Proszę użyć przeglądarki Chrome (desktop) aby włączyć obsługę myszy i klawiatury.',
+      notConnected: 'Port szeregowy nie jest połączony. Kliknij, aby połączyć.',
       failed: 'Nie udało połączyć się z portem szeregowym. Spróbuj ponownie.'
     }
   }

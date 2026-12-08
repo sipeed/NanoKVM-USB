@@ -11,6 +11,8 @@ const zh = {
       selectVideo: '请选择视频输入设备',
       selectSerial: '选择串口设备',
       selectBaudRate: '请选择波特率',
+      preview: '仅预览画面',
+      previewHint: '不连接串口，仅查看视频画面。预览时无法使用键盘和鼠标。',
       autoReconnect: '自动重连',
       baudRate: '波特率'
     },
@@ -121,6 +123,7 @@ const zh = {
     },
     serial: {
       notSupported: '当前浏览器不支持串口，无法使用键鼠。请使用桌面版 Chrome 浏览器。',
+      notConnected: '串口未连接，点击连接。',
       failed: '串口连接失败，请重试。'
     },
     keyboard: {
