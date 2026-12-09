@@ -10,7 +10,6 @@ import {
   videoStateAtom
 } from '@/jotai/device.ts'
 import * as storage from '@/libs/storage'
-import { getPlatform } from '@/services'
 
 import { SerialPort } from './serial-port'
 import { Video } from './video'
@@ -24,9 +23,6 @@ export const DeviceModal = () => {
   const [isOpen, setIsOpen] = useAtom(deviceModalOpenAtom)
 
   const [errMsg, setErrMsg] = useState('')
-
-  const transport = getPlatform().transport
-  const supportsEnumeration = transport.supportsEnumeration()
 
   const isReady =
     videoState === 'connected' && (serialState === 'connected' || serialState === 'notSupported')
@@ -53,18 +49,16 @@ export const DeviceModal = () => {
         <Video setErrMsg={setErrMsg} />
         <SerialPort setErrMsg={setErrMsg} />
 
-        {supportsEnumeration && (
-          <div className="flex w-[280px] items-center justify-between">
-            <span className="text-sm text-neutral-400">{t('modal.autoReconnect')}</span>
-            <Switch
-              value={autoReconnect}
-              onChange={(enabled) => {
-                setAutoReconnect(enabled)
-                storage.setAutoReconnect(enabled)
-              }}
-            />
-          </div>
-        )}
+        <div className="flex w-[280px] items-center justify-between">
+          <span className="text-sm text-neutral-400">{t('modal.autoReconnect')}</span>
+          <Switch
+            value={autoReconnect}
+            onChange={(enabled) => {
+              setAutoReconnect(enabled)
+              storage.setAutoReconnect(enabled)
+            }}
+          />
+        </div>
 
         {errMsg && <span className="text-xs text-red-500">{errMsg}</span>}
       </div>

@@ -1,14 +1,21 @@
-import type { OpenSerialPortOptions, SerialPortInfo, SerialTransport } from '@nanokvm/core'
+import type {
+  OpenSerialPortOptions,
+  SerialPortFilter,
+  SerialPortInfo,
+  SerialTransport
+} from '@nanokvm/core'
 
 type WebSerialPort = {
   open: (options: { baudRate: number }) => Promise<void>
   close: () => Promise<void>
+  getInfo: () => { usbVendorId?: number; usbProductId?: number }
   readable: ReadableStream<Uint8Array> | null
   writable: WritableStream<Uint8Array> | null
 }
 
 type SerialApi = {
-  requestPort: () => Promise<WebSerialPort>
+  requestPort: (options?: { filters?: SerialPortFilter[] }) => Promise<WebSerialPort>
+  getPorts: () => Promise<WebSerialPort[]>
   addEventListener: (type: 'disconnect', listener: (event: Event) => void) => void
   removeEventListener: (type: 'disconnect', listener: (event: Event) => void) => void
 }
@@ -43,10 +50,15 @@ function getSerialApi(): SerialApi | undefined {
   return (navigator as Navigator & { serial?: SerialApi }).serial
 }
 
+function formatUsbId(value?: number): string {
+  return value == null ? '????' : value.toString(16).padStart(4, '0')
+}
+
 /**
  * Web Serial 传输层实现。
  *
- * `request()` 必须由用户手势触发（浏览器安全限制）；`open()` 打开最近一次选中的端口。
+ * `request()` 必须由用户手势触发（浏览器安全限制）；`grantedPorts()` 返回本页面已授权的
+ * 端口，可在页面加载时直接 `open()`，无需再次询问用户。
  */
 export class WebSerialTransport implements SerialTransport {
   readonly kind = 'web-serial' as const
@@ -56,6 +68,10 @@ export class WebSerialTransport implements SerialTransport {
   private reader: ReadableStreamDefaultReader<Uint8Array> | null = null
   private writer: WritableStreamDefaultWriter<Uint8Array> | null = null
   private disconnectCallbacks = new Set<() => void>()
+
+  /** 最近一次 grantedPorts() 的结果：会话内编号 → 端口对象 */
+  private granted = new Map<string, { port: WebSerialPort; info: SerialPortInfo }>()
+  private nextGrantedId = 0
 
   private disconnectHandler = (event: Event) => {
     if (event.target === this.instance) {
@@ -75,16 +91,31 @@ export class WebSerialTransport implements SerialTransport {
     return []
   }
 
-  async request(): Promise<void> {
+  async grantedPorts(): Promise<SerialPortInfo[]> {
+    const serial = getSerialApi()
+    if (!serial || typeof serial.getPorts !== 'function') return []
+
+    const ports = await serial.getPorts()
+    this.granted.clear()
+
+    return ports.map((port) => {
+      const info = this.describePort(port)
+      this.granted.set(info.path, { port, info })
+      return info
+    })
+  }
+
+  async request(filters?: SerialPortFilter[]): Promise<void> {
     const serial = getSerialApi()
     if (!serial) {
       throw new Error('Web Serial is not supported')
     }
 
-    this.requestedPort = await serial.requestPort()
+    const options = filters && filters.length > 0 ? { filters } : undefined
+    this.requestedPort = await serial.requestPort(options)
   }
 
-  async open(options: OpenSerialPortOptions): Promise<void> {
+  async open(options: OpenSerialPortOptions): Promise<SerialPortInfo> {
     const serial = getSerialApi()
     if (!serial) {
       throw new Error('Web Serial is not supported')
@@ -94,10 +125,17 @@ export class WebSerialTransport implements SerialTransport {
       await this.close()
     }
 
-    const port = this.requestedPort
+    const granted = options.path ? this.granted.get(options.path) : undefined
+    if (options.path && !granted) {
+      throw new Error('The selected serial port is no longer available')
+    }
+
+    const port = granted?.port ?? this.requestedPort
     if (!port) {
       throw new Error('No serial port has been selected')
     }
+
+    const info = granted?.info ?? this.describePort(port)
 
     this.instance = port
 
@@ -117,6 +155,8 @@ export class WebSerialTransport implements SerialTransport {
     this.writer = port.writable.getWriter()
 
     serial.addEventListener('disconnect', this.disconnectHandler)
+
+    return info
   }
 
   onDisconnect(callback: () => void): () => void {
@@ -199,6 +239,18 @@ export class WebSerialTransport implements SerialTransport {
       serial?.removeEventListener('disconnect', this.disconnectHandler)
     } catch (err) {
       console.error('Error while closing serial port:', err)
+    }
+  }
+
+  private describePort(port: WebSerialPort): SerialPortInfo {
+    const { usbVendorId, usbProductId } = port.getInfo()
+    const path = `web-serial:${++this.nextGrantedId}`
+
+    return {
+      path,
+      label: `USB serial (${formatUsbId(usbVendorId)}:${formatUsbId(usbProductId)})`,
+      usbVendorId,
+      usbProductId
     }
   }
 
