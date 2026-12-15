@@ -73,16 +73,23 @@ export const Recorder = ({
     setIsKeyboardEnable(!isModalOpen)
     setIsRecording(isModalOpen)
 
-    if (!isModalOpen) return
-
-    const timer = setTimeout(() => {
-      inputRef.current?.focus()
-    }, 100)
+    const timer = isModalOpen
+      ? setTimeout(() => {
+          inputRef.current?.focus()
+        }, 100)
+      : null
 
     return () => {
-      clearTimeout(timer)
+      if (timer !== null) {
+        clearTimeout(timer)
+      }
+
+      // 录制弹窗打开期间组件可能被卸载（例如切换菜单），
+      // 此时必须恢复物理键盘，否则键盘会一直处于禁用状态
+      setIsKeyboardEnable(true)
+      setIsRecording(false)
     }
-  }, [isModalOpen])
+  }, [isModalOpen, setIsKeyboardEnable, setIsRecording])
 
   useEffect(() => {
     if (!isFocused) return

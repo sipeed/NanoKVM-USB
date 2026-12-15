@@ -119,6 +119,13 @@ export const Keyboard = () => {
 
     // Composition end event
     function handleCompositionEnd(): void {
+      resetComposition()
+    }
+
+    // Reset composition state.
+    // 组字过程中窗口失焦时浏览器可能不再派发 compositionend，
+    // 若不主动复位置位，isComposing 会一直为 true，物理键盘输入将被永久忽略
+    function resetComposition(): void {
       isComposing.current = false
     }
 
@@ -136,6 +143,8 @@ export const Keyboard = () => {
 
     // Release all keys
     async function releaseKeys(): Promise<void> {
+      resetComposition()
+
       try {
         for (const code of pressedKeys.current) {
           await handleKeyEvent({ type: 'keyup', code })

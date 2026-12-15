@@ -39,7 +39,13 @@ export const Resolution = () => {
 
   useEffect(() => {
     setIsKeyboardEnable(!isOpen)
-  }, [isOpen])
+
+    return () => {
+      // 弹窗打开期间组件可能被卸载（例如切换菜单），
+      // 此时必须恢复物理键盘，否则键盘会一直处于禁用状态
+      setIsKeyboardEnable(true)
+    }
+  }, [isOpen, setIsKeyboardEnable])
 
   function showModal() {
     setWidth(0)
