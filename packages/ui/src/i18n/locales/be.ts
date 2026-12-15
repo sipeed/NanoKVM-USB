@@ -14,7 +14,8 @@ const be = {
       selectBaudRate: 'Selecteer baudrate',
       preview: 'Alleen voorbeeld',
       previewHint:
-        'Video bekijken zonder seriële verbinding. Klavier en muis zijn niet beschikbaar.'
+        'Video bekijken zonder seriële verbinding. Klavier en muis zijn niet beschikbaar.',
+      disconnectSerial: 'Seriële poort loskoppelen'
     },
     menu: {
       serial: 'Serieel',

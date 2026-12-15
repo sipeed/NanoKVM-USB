@@ -13,7 +13,8 @@ const pl = {
       selectSerial: 'Wybierz urządzenie portu szeregowego',
       preview: 'Tylko podgląd',
       previewHint:
-        'Podgląd obrazu bez połączenia z portem szeregowym. Klawiatura i mysz będą niedostępne.'
+        'Podgląd obrazu bez połączenia z portem szeregowym. Klawiatura i mysz będą niedostępne.',
+      disconnectSerial: 'Odłącz port szeregowy'
     },
     menu: {
       serial: 'Port szeregowy',

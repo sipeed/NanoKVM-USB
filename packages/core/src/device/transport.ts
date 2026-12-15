@@ -6,14 +6,36 @@
  */
 
 export interface SerialPortInfo {
-  /** 平台用来打开端口的唯一标识：桌面端为串口路径，Web Serial 为内部编号 */
+  /** 平台用来打开端口的唯一标识：桌面端为串口路径，Web Serial 为本次会话内的编号 */
   path: string
   /** 用于展示的名称 */
   label: string
+  /** Web Serial：USB 厂商 ID，用于跨会话识别同一设备 */
+  usbVendorId?: number
+  /** Web Serial：USB 产品 ID */
+  usbProductId?: number
+}
+
+/** Web Serial 选择器的筛选条件 */
+export interface SerialPortFilter {
+  usbVendorId?: number
+  usbProductId?: number
+}
+
+/**
+ * 可持久化的串口选择记录。
+ *
+ * 桌面端保存串口路径；浏览器保存 USB VID/PID —— SerialPort 对象本身无法跨会话序列化，
+ * 只能靠这两个 ID 在 `getPorts()` 的已授权端口里重新定位。
+ */
+export interface SerialPortRecord {
+  path?: string
+  usbVendorId?: number
+  usbProductId?: number
 }
 
 export interface OpenSerialPortOptions {
-  /** 桌面端：要打开的串口路径；Web Serial 忽略（使用 request() 选中的端口） */
+  /** 要打开的端口标识；省略时打开 request() 最近一次选中的端口 */
   path?: string
   baudRate: number
 }
@@ -25,17 +47,20 @@ export interface SerialTransport {
   /** 当前运行环境是否具备串口能力 */
   isSupported(): boolean
 
-  /** 是否支持枚举端口。桌面端为 true；Web Serial 为 false（必须由用户手势选择） */
+  /** 是否支持枚举端口。桌面端为 true；Web Serial 为 false（只能列出已授权端口） */
   supportsEnumeration(): boolean
 
   /** 列出可用端口；不支持枚举时返回空数组 */
   list(): Promise<SerialPortInfo[]>
 
-  /** 请求用户选择/授权端口（Web Serial 需要用户手势；桌面端为空操作） */
-  request(): Promise<void>
+  /** 列出已授权、无需用户手势即可打开的端口。桌面端等同 list()；Web Serial 用 getPorts() */
+  grantedPorts(): Promise<SerialPortInfo[]>
 
-  /** 打开端口。Web Serial 打开的是 request() 选中的端口 */
-  open(options: OpenSerialPortOptions): Promise<void>
+  /** 请求用户选择/授权端口；filters 仅作为筛选建议（Web Serial 传给 requestPort） */
+  request(filters?: SerialPortFilter[]): Promise<void>
+
+  /** 打开端口，返回实际打开的端口信息 */
+  open(options: OpenSerialPortOptions): Promise<SerialPortInfo>
 
   /** 关闭端口 */
   close(): Promise<void>

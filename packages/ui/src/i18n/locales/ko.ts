@@ -11,7 +11,8 @@ const ko = {
       selectVideo: '비디오 입력 장치를 선택해 주세요.',
       selectSerial: '시리얼 장치를 선택해 주세요.',
       preview: '미리보기만',
-      previewHint: '시리얼 연결 없이 영상만 표시합니다. 키보드와 마우스를 사용할 수 없습니다.'
+      previewHint: '시리얼 연결 없이 영상만 표시합니다. 키보드와 마우스를 사용할 수 없습니다.',
+      disconnectSerial: '시리얼 연결 해제'
     },
     menu: {
       serial: '시리얼',

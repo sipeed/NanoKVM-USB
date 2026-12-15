@@ -15,7 +15,8 @@ const ja = {
       baudRate: 'ボーレート',
       selectBaudRate: 'ボーレートを選択してください',
       preview: 'プレビューのみ',
-      previewHint: 'シリアル接続なしで映像のみ表示します。キーボードとマウスは使用できません。'
+      previewHint: 'シリアル接続なしで映像のみ表示します。キーボードとマウスは使用できません。',
+      disconnectSerial: 'シリアル接続を解除'
     },
     menu: {
       serial: 'シリアル',

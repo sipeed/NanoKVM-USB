@@ -20,7 +20,8 @@ const zh_tw = {
       autoReconnect: '自動重連',
       baudRate: '波特率',
       previewBanner: '預覽模式：序列埠未連線，鍵盤與滑鼠不可用',
-      connectSerial: '連線序列埠'
+      connectSerial: '連線序列埠',
+      disconnectSerial: '中斷序列埠'
     },
     menu: {
       serial: '序列埠',

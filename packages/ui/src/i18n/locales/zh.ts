@@ -16,7 +16,8 @@ const zh = {
       autoReconnect: '自动重连',
       baudRate: '波特率',
       previewBanner: '预览模式：串口未连接，键盘和鼠标不可用',
-      connectSerial: '连接串口'
+      connectSerial: '连接串口',
+      disconnectSerial: '断开串口'
     },
     menu: {
       video: '视频',

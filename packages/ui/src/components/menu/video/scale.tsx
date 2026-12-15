@@ -1,4 +1,4 @@
-import { ReactElement, useEffect } from 'react'
+import { ReactElement } from 'react'
 import { Popover } from 'antd'
 import clsx from 'clsx'
 import { useAtom } from 'jotai'
@@ -21,13 +21,6 @@ export const Scale = (): ReactElement => {
     { label: '75', value: 0.75 },
     { label: '50', value: 0.5 }
   ]
-
-  useEffect(() => {
-    const scale = storage.getVideoScale()
-    if (scale) {
-      setVideoScale(scale)
-    }
-  }, [])
 
   async function updateScale(scale: number): Promise<void> {
     setVideoScale(scale)

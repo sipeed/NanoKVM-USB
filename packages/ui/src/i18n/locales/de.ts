@@ -14,7 +14,8 @@ const de = {
       selectBaudRate: 'Bitte wählen Sie die Baudrate',
       preview: 'Nur Vorschau',
       previewHint:
-        'Video ohne serielle Verbindung anzeigen. Tastatur und Maus sind nicht verfügbar.'
+        'Video ohne serielle Verbindung anzeigen. Tastatur und Maus sind nicht verfügbar.',
+      disconnectSerial: 'Seriell trennen'
     },
     menu: {
       serial: 'Seriell',

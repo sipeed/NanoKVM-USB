@@ -18,7 +18,8 @@ const en = {
       autoReconnect: 'Auto Reconnect',
       baudRate: 'Baud Rate',
       previewBanner: 'Preview mode: serial is not connected, keyboard and mouse are unavailable',
-      connectSerial: 'Connect serial'
+      connectSerial: 'Connect serial',
+      disconnectSerial: 'Disconnect Serial'
     },
     menu: {
       video: 'Video',
