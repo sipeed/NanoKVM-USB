@@ -7,17 +7,28 @@ packages:
 overrides:
   '@babel/helpers@<7.26.10': '^7.26.10'
   '@babel/runtime@<7.26.10': '^7.26.10'
+  # electron-builder 26 仍锁定 @electron/asar 3.x / @electron/universal 2.x，
+  # 这里统一到与 modern minimatch/glob 兼容的 ESM 版本（Node >=24 可直接 require）。
+  '@electron/asar': '4.3.4'
+  '@electron/universal': '3.0.6'
   '@eslint/plugin-kit@<0.3.4': '>=0.3.4'
   '@isaacs/brace-expansion@<=5.0.0': '>=5.0.1'
   ajv@<6.14.0: '>=6.14.0'
   brace-expansion@>=1.0.0 <=1.1.11: '>=1.1.12'
   brace-expansion@>=2.0.0 <=2.0.1: '>=2.0.2'
+  # 以下传递依赖用于消除 Dependabot / GHSA 告警（electron-builder 26 与 eslint 10 仍锁定旧版本范围）。
+  cross-spawn: '7.1.2'
   esbuild@<=0.24.2: '>=0.25.0'
   form-data@>=4.0.0 <4.0.4: '>=4.0.4'
+  glob: '14.0.9'
   lodash@<4.17.23: '>=4.17.23'
-  minimatch@<9.0.6: '>=9.0.6'
-  minimatch@>=10.0.0 <10.2.1: '>=10.2.1'
-  tar@<7.5.8: '>=7.5.8'
+  minimatch: '11.0.13'
+  # plist <5.0.1 存在 GHSA-rwwr-mcmf-whxp；5.x 改为纯 ESM 命名导出，
+  # 需配合 patches/@electron__universal@3.0.6.patch 调整默认导入。
+  plist: '5.2.2'
+  # app-builder-lib / electron-updater 仍锁定 semver ~7.7.3，7.8.6 修复 GHSA-rfgr-cjwv-66j6。
+  semver@>=7.0.0 <7.8.6: '7.8.6'
+  tar: '8.1.9'
   tmp@<=0.2.3: '>=0.2.4'
 
 # pnpm 11+ 用 allowBuilds 取代 onlyBuiltDependencies（后者已被静默忽略）
@@ -27,10 +38,5 @@ allowBuilds:
   electron-winstaller: true
   '@serialport/bindings-cpp': true
 
-minimumReleaseAgeExclude:
-  - electron@45.4.1
-  - i18next@27.2.1
-  - lucide-react@1.75.0
-  - '@vitest/mocker@5.1.1'
-  - '@vitest/spy@5.1.1'
-  - vitest@5.1.1
+patchedDependencies:
+  '@electron/universal@3.0.6': patches/@electron__universal@3.0.6.patch

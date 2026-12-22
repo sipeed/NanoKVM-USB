@@ -1,0 +1,13 @@
+diff --git a/dist/index.js b/dist/index.js
+index 4bdbba97f47a29333361698dc1ec8fa4308ab568..7dd884479f011f0e9be064f925339b5f94af868b 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -4,7 +4,7 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { promisify } from 'node:util';
+ import * as asar from '@electron/asar';
+-import plist from 'plist';
++import * as plist from 'plist';
+ import { AsarMode, detectAsarMode, detectEntrypointModule, EntrypointModule, isUniversalMachO, mergeASARs, resolveShimModule, } from './asar-utils.js';
+ import { AppFileType, compareDirectories, fsMove, getAllAppFiles, matchGlob, readMachOHeader, } from './file-utils.js';
+ import { sha } from './sha.js';

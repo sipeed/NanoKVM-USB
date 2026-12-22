@@ -11,7 +11,7 @@ on:
 
 env:
   NODE_VERSION: '24'
-  PNPM_VERSION: '12.21.0'
+  # pnpm 版本统一由根 package.json 的 packageManager 决定，避免重复指定导致版本冲突
 
 # 同一分支的重复 push / PR 只保留最新一次构建
 concurrency:
@@ -29,8 +29,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
-        with:
-          version: ${{ env.PNPM_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -63,8 +61,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
-        with:
-          version: ${{ env.PNPM_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -131,8 +127,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
-        with:
-          version: ${{ env.PNPM_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
