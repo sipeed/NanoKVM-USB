@@ -6,7 +6,7 @@
 //    ffmpeg's avfoundation input silently freezes on >=1080p uncompressed
 //    frames). Reports the actually-delivered dimensions via a stderr META
 //    line (awaitMeta).
-//  - Windows: system ffmpeg with DirectShow (devices are addressed by name).
+//  - Windows: bundled DirectShow helper for NanoKVM 1080p, otherwise FFmpeg.
 //  - Linux: system ffmpeg with V4L2 (devices are addressed by /dev/videoN).
 import { execFile } from 'child_process'
 import { existsSync, readdirSync, readFileSync } from 'fs'
@@ -29,7 +29,7 @@ type ExecResult = { stdout: string; stderr: string; error?: Error }
 
 function execStderrResult(command: string, args: string[]): Promise<ExecResult> {
   return new Promise((resolve) => {
-    execFile(command, args, { timeout: 15000 }, (error, stdout, stderr) => {
+    execFile(command, args, { timeout: 15000, windowsHide: true }, (error, stdout, stderr) => {
       resolve({ stdout: stdout || '', stderr: stderr || '', error: error ?? undefined })
     })
   })
@@ -165,8 +165,30 @@ const darwin: Backend = {
 
 // -------------------------------------------------------------- Windows ----
 
+function directShowHelper(): string | undefined {
+  if (process.arch !== 'x64' || process.env.FFMPEG_PATH) return
+  const path = __dirname.includes('app.asar')
+    ? join(process.resourcesPath, 'app.asar.unpacked', 'native', 'nanokvm-yuy2.exe')
+    : join(__dirname, '../native-yuy2/Release/nanokvm-yuy2.exe')
+  return existsSync(path) ? path : undefined
+}
+
 const dshow: Backend = {
   async listDevices() {
+    const helper = directShowHelper()
+    if (helper) {
+      // Only devices matching the NanoKVM VID/PID can use the native path.
+      const { stdout, error } = await execStderrResult(helper, ['--list'])
+      if (error) throw new Error('Could not enumerate DirectShow devices')
+      return stdout
+        .split(/\r?\n/)
+        .filter((line) => line.length > 1)
+        .map((line) => ({
+          id: line.slice(1),
+          name: line.slice(1),
+          native: line.startsWith('+')
+        }))
+    }
     const command = ffmpegPath()
     const result = await execStderrResult(command, [
       '-hide_banner',
@@ -218,6 +240,11 @@ const dshow: Backend = {
   },
 
   streamSpec(r: ResolvedCapture): StreamSpec {
+    if (r.native) {
+      const command = directShowHelper()
+      if (!command) throw new Error('DirectShow helper unavailable')
+      return { command, args: ['--pipe', r.device, String(r.fps)], awaitMeta: false, pull: true }
+    }
     return {
       command: ffmpegPath(),
       args: [

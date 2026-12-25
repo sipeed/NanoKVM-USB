@@ -36,10 +36,26 @@ MJPEG at 1080p) and captures raw YUY2 frames instead. Requirements:
   and Camera permission for NanoKVM-USB in System Settings → Privacy & Security →
   Camera. Only external USB/HDMI capture devices are offered; the Mac's built-in
   camera is intentionally excluded.
-- **Windows**: a system `ffmpeg` with DirectShow support on `PATH`, or
-  `FFMPEG_PATH` pointing at it.
+- **Windows x64**: packaged builds include a DirectShow helper for NanoKVM
+  (345F:2131) at 1920×1080. No FFmpeg installation is needed for this path.
+  Other devices, resolutions and architectures use system FFmpeg with DirectShow.
+  Set `FFMPEG_PATH` to a valid FFmpeg executable to use the original backend.
 - **Linux**: a system `ffmpeg` with V4L2 support plus read access to
   `/dev/video*`.
+
+For Windows x64 builds, install Visual Studio C++ desktop tools, Windows SDK
+and CMake 3.24+ with a Visual Studio generator. From `apps/desktop`, run
+`pnpm build:native-yuy2` before `pnpm dev`. Windows x64 packaging builds the
+helper automatically. Run `node --test scripts/directshow-reader.test.mjs`
+and `ctest --test-dir out/native-yuy2 -C Release` to check frame delivery and packing.
+
+To test, close other capture apps, select 1920×1080, then enable uncompressed
+capture in Video. With a matching device, verify YUY2 at 30 fps, select 60 fps
+and switch back. The displayed rate comes from the connected DirectShow media
+type, not a rendering benchmark. If 60 fps fails to start, the app retries 30.
+Check fine colored text at 100%, keyboard and mouse response, and that switching
+back releases the device. The helper assumes full-range BT.709 and requires a
+unique device name. Use USB 3 for 1080p60. Performance varies with the host.
 
 Troubleshooting when enabling the mode reports "no capture device found":
 
@@ -47,7 +63,7 @@ Troubleshooting when enabling the mode reports "no capture device found":
    lists the camera authorization status and every video device the system
    reports (name + transport). If `cameraAuth` is not `authorized`, grant camera
    permission to the app.
-2. Windows: `ffmpeg -list_devices true -f dshow -i dummy`.
+2. Windows: run `nanokvm-yuy2.exe --list` (a leading + marks matching hardware), or `ffmpeg -list_devices true -f dshow -i dummy` for FFmpeg.
 3. Linux: `ffmpeg -f v4l2 -list_formats all -i /dev/video0` and `ls /dev/video*`.
 
 The error toast/log now includes the capture backend's diagnosis (permission,

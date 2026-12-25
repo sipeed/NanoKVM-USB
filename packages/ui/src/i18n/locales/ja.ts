@@ -34,6 +34,7 @@ const ja = {
       scale: '拡大縮小',
       customResolution: 'カスタム',
       capture: '非圧縮（実験的）',
+      retry30: '60 fpsで開始できません。30 fpsで再試行します。',
       captureFailed: '非圧縮キャプチャに失敗しました',
       captureDevice: 'キャプチャデバイス',
       sharpness: 'シャープネス',

@@ -14,7 +14,7 @@ void main(){ vec2 v[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.)); gl_Posi
 
 const FRAG_YUV = `#version 300 es
 precision highp float; precision highp int;
-uniform highp usampler2D tex; uniform int uH;
+uniform highp usampler2D tex; uniform int uH; uniform bool uFullRange709;
 out vec4 frag;
 void main(){
   int x=int(gl_FragCoord.x); int y=uH-1-int(gl_FragCoord.y); int mp=x>>1;
@@ -23,6 +23,10 @@ void main(){
   float Y=((x&1)==0)?float(t.r):float(t.b);
   float yy=Y-16.0, uu=U-128.0, vv=V-128.0;
   float r=1.164*yy+1.596*vv, g=1.164*yy-0.392*uu-0.813*vv, b=1.164*yy+2.017*uu;
+  // The tested NanoKVM DirectShow path delivers full-range BT.709.
+  if (uFullRange709) {
+    r=Y+1.5748*vv; g=Y-0.187324*uu-0.468124*vv; b=Y+1.8556*uu;
+  }
   frag=vec4(clamp(vec3(r,g,b)/255.0,0.0,1.0),1.0);
 }`
 
@@ -92,7 +96,7 @@ export class YuvRenderer {
   private width = 0
   private height = 0
 
-  init(canvas: HTMLCanvasElement, width: number, height: number): boolean {
+  init(canvas: HTMLCanvasElement, width: number, height: number, fullRange709 = false): boolean {
     this.canvas = canvas
     this.width = width
     this.height = height
@@ -113,6 +117,7 @@ export class YuvRenderer {
     gl.useProgram(this.progYuv)
     gl.uniform1i(gl.getUniformLocation(this.progYuv, 'tex'), 0)
     gl.uniform1i(gl.getUniformLocation(this.progYuv, 'uH'), height)
+    gl.uniform1i(gl.getUniformLocation(this.progYuv, 'uFullRange709'), fullRange709 ? 1 : 0)
 
     gl.useProgram(this.progScale)
     gl.uniform1i(gl.getUniformLocation(this.progScale, 'tex'), 0)
@@ -206,6 +211,8 @@ export class YuvRenderer {
   dispose(): void {
     const gl = this.gl
     if (gl) {
+      if (this.progYuv) gl.deleteProgram(this.progYuv)
+      if (this.progScale) gl.deleteProgram(this.progScale)
       if (this.tex) gl.deleteTexture(this.tex)
       if (this.rgbTex) gl.deleteTexture(this.rgbTex)
       if (this.fbo) gl.deleteFramebuffer(this.fbo)

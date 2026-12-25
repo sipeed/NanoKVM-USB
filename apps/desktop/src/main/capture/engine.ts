@@ -8,6 +8,7 @@ import { performance } from 'perf_hooks'
 import type { MessagePortMain } from 'electron'
 
 import { pickBackend } from './backends'
+import { DirectShowReader } from './directshow-reader'
 
 export type CaptureDevice = { index: number; name: string }
 export type CaptureOptions = {
@@ -16,13 +17,20 @@ export type CaptureOptions = {
   width: number
   height: number
   fps: number
+  prefer60?: boolean
   requestId?: number
 }
 export type Mode = { width: number; height: number; fps: number[] }
 // device is the backend-specific id: AVFoundation/DirectShow device NAME
 // (indices are not stable — e.g. Continuity cameras shift the macOS list),
 // or the /dev/videoN path on Linux.
-export type ResolvedCapture = { device: string; width: number; height: number; fps: number }
+export type ResolvedCapture = {
+  device: string
+  width: number
+  height: number
+  fps: number
+  native?: boolean
+}
 export type StreamSpec = {
   command: string
   args: string[]
@@ -31,9 +39,10 @@ export type StreamSpec = {
   // signal-native mode regardless of the request). false: frames are exactly
   // the requested size, and the first stdout data signals a healthy start.
   awaitMeta: boolean
+  pull?: boolean
 }
 export type Backend = {
-  listDevices(): Promise<{ id: string; name: string }[]>
+  listDevices(): Promise<{ id: string; name: string; native?: boolean }[]>
   listModes(id: string): Promise<Mode[]>
   streamSpec(resolved: ResolvedCapture): StreamSpec
 }
@@ -66,9 +75,21 @@ export async function resolveCapture(opts: CaptureOptions): Promise<ResolvedCapt
   const devices = await backend.listDevices()
   const byName = opts.deviceName ? devices.find((d) => d.name === opts.deviceName) : undefined
   const byIndex = opts.deviceIndex !== undefined ? devices[opts.deviceIndex] : undefined
-  const device = byName || byIndex || autoPick(devices)
+  const device = byName || byIndex || devices.find((d) => d.native) || autoPick(devices)
   if (!device) {
     throw new Error('no capture device found (the capture backend reported no video devices)')
+  }
+
+  if (device.native && opts.width === 1920 && opts.height === 1080) {
+    // The helper checks IAMStreamConfig and the connected media type before
+    // emitting any bytes. Keep the higher rate opt-in and local to this path.
+    return {
+      device: device.id,
+      width: 1920,
+      height: 1080,
+      fps: opts.prefer60 ? 60 : 30,
+      native: true
+    }
   }
 
   const modes = await backend.listModes(device.id)
@@ -111,11 +132,11 @@ export class CaptureSession {
     port: MessagePortMain,
     opts: ResolvedCapture,
     onError: (msg: string) => void
-  ): Promise<{ width: number; height: number }> {
+  ): Promise<{ width: number; height: number; nativeFps?: number }> {
     this.stopping = false
 
     const spec = backend.streamSpec(opts)
-    const proc = spawn(spec.command, spec.args)
+    const proc = spawn(spec.command, spec.args, { windowsHide: true })
     this.proc = proc
 
     return new Promise((resolve, reject) => {
@@ -135,16 +156,16 @@ export class CaptureSession {
         }
       }, 10000)
 
-      const begin = (width: number, height: number): void => {
+      const begin = (width: number, height: number, nativeFps?: number): void => {
         started = true
         clearTimeout(startupTimeout)
-        attachPump(width, height)
+        if (!spec.pull) attachPump(width, height)
         // For backends that report dimensions on stderr, stdout stayed paused
         // until now so no frame data could arrive before the pump existed.
         if (spec.awaitMeta) {
           proc.stdout.on('data', (chunk: Buffer) => pump?.(chunk))
         }
-        resolve({ width, height })
+        resolve({ width, height, nativeFps })
       }
 
       const attachPump = (width: number, height: number): void => {
@@ -200,7 +221,51 @@ export class CaptureSession {
         }
       }
 
-      if (spec.awaitMeta) {
+      if (spec.pull) {
+        proc.stderr.on('data', (chunk: Buffer) => {
+          stderr += chunk.toString()
+        })
+        proc.stdin.on('error', () => {
+          /* close reports the helper error */
+        })
+        const reader = new DirectShowReader(
+          opts.width * opts.height * 2,
+          () => {
+            if (this.proc === proc) proc.stdin.write('R')
+          },
+          (fps) => begin(opts.width, opts.height, fps),
+          (buf) =>
+            port.postMessage({
+              seq: seq++,
+              emitAbs: nowAbs(),
+              width: opts.width,
+              height: opts.height,
+              buf
+            })
+        )
+        port.on('close', () => {
+          if (this.proc === proc) void this.stop()
+        })
+        port.on('message', () => {
+          if (this.proc !== proc) return
+          try {
+            reader.ack()
+          } catch {
+            void this.stop()
+          }
+        })
+        proc.stdout.on('data', (chunk: Buffer) => {
+          if (this.proc !== proc) return
+          try {
+            reader.receive(chunk)
+          } catch (error) {
+            void this.stop()
+            clearTimeout(startupTimeout)
+            if (started) onError('DirectShow frame delivery failed')
+            else reject(error)
+          }
+        })
+      } else if (spec.awaitMeta) {
         proc.stderr.on('data', (d: Buffer) => {
           const text = d.toString()
           const meta = text.match(/^META\s+(\{.*\})/m)
@@ -230,6 +295,7 @@ export class CaptureSession {
       }
 
       proc.on('close', () => {
+        if (spec.pull) port.close()
         const wasCurrent = this.proc === proc
         if (wasCurrent) this.proc = null
         clearTimeout(startupTimeout)
@@ -246,7 +312,7 @@ export class CaptureSession {
         const err = e as NodeJS.ErrnoException
         const msg =
           err.code === 'ENOENT'
-            ? spec.awaitMeta
+            ? spec.awaitMeta || spec.pull
               ? `capture helper not found: ${spec.command}`
               : 'FFmpeg not found — install FFmpeg or set FFMPEG_PATH'
             : e.message

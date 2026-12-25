@@ -85,11 +85,7 @@ async function startCapture(e: IpcMainInvokeEvent, opts: CaptureOptions): Promis
 
   // Hand the renderer end of the channel to the page (preload forwards it on).
   // requestId lets the renderer ignore ports from superseded start requests.
-  e.sender.postMessage(
-    IpcEvents.CAPTURE_PORT,
-    { width: actual.width, height: actual.height, requestId: opts.requestId },
-    [port2]
-  )
+  e.sender.postMessage(IpcEvents.CAPTURE_PORT, { ...actual, requestId: opts.requestId }, [port2])
   return true
 }
 

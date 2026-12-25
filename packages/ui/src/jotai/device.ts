@@ -27,8 +27,9 @@ export const videoScaleAtom = atom<number>(storage.getVideoScale() ?? 0)
 
 export const videoRotationAtom = atom<Rotation>(storage.getVideoRotation() ?? 0)
 
-// Experimental: capture the device uncompressed (YUY2) via FFmpeg instead of
-// getUserMedia (which forces MJPEG). macOS only for now.
+// Only a native session that reports its connected rate exposes the FPS selector.
+export const nativeRateAtom = atom<number | undefined>(undefined)
+export const prefer60Atom = atom(false)
 export const captureModeAtom = atom<boolean>(false)
 export const captureDeviceAtom = atom<string>('')
 export const sharpnessAtom = atom<number>(0.5)
