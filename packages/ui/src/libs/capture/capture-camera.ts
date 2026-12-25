@@ -11,6 +11,8 @@ type OpenOptions = {
   width: number
   height: number
   fps: number
+  prefer60?: boolean
+  onNativeRate?: (fps: number | undefined) => void
   deviceName?: string
   sharpness?: number
   onError?: (msg: string) => void
@@ -87,7 +89,8 @@ class CaptureCamera {
         }
         window.removeEventListener('message', this.onPortMessage as EventListener)
         this.onPortMessage = null
-        this.attachPort(e.ports[0], e.data.meta.width, e.data.meta.height)
+        this.attachPort(e.ports[0], e.data.meta.width, e.data.meta.height, !!e.data.meta.nativeFps)
+        opts.onNativeRate?.(e.data.meta.nativeFps)
         resolve()
       }
       window.addEventListener('message', this.onPortMessage as EventListener)
@@ -99,6 +102,7 @@ class CaptureCamera {
         width: opts.width,
         height: opts.height,
         fps: opts.fps,
+        prefer60: opts.prefer60,
         requestId
       })
     } catch (err) {
@@ -110,13 +114,18 @@ class CaptureCamera {
     this.open_ = true
   }
 
-  private attachPort(port: MessagePort, width: number, height: number): void {
+  private attachPort(
+    port: MessagePort,
+    width: number,
+    height: number,
+    fullRange709: boolean
+  ): void {
     if (!this.canvas) {
       this.handleError('capture canvas not found')
       return
     }
     this.renderer = new YuvRenderer()
-    if (!this.renderer.init(this.canvas, width, height)) {
+    if (!this.renderer.init(this.canvas, width, height, fullRange709)) {
       this.handleError('WebGL2 unavailable')
       return
     }

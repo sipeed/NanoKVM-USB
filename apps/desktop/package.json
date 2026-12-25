@@ -12,6 +12,7 @@
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "pnpm run typecheck && electron-vite build",
+    "build:native-yuy2": "node scripts/build-native-yuy2.mjs",
     "build:capture": "bash native/build-capture.sh",
     "build:unpack": "pnpm run build && electron-builder --dir --publish never",
     "build:win": "pnpm run build && electron-builder --win --publish never",

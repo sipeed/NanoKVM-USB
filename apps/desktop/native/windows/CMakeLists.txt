@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.24)
+project(NanoKvmYuy2 LANGUAGES CXX)
+
+if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "Build the capture helper with MSVC for Windows x64.")
+endif()
+
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+add_executable(nanokvm-yuy2 main.cpp directshow.cpp)
+target_compile_features(nanokvm-yuy2 PRIVATE cxx_std_20)
+target_compile_definitions(nanokvm-yuy2 PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_compile_options(nanokvm-yuy2 PRIVATE /W4 /permissive- /utf-8)
+target_link_libraries(nanokvm-yuy2 PRIVATE ole32 oleaut32 strmiids)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(yuy2-test yuy2-test.cpp)
+  target_compile_features(yuy2-test PRIVATE cxx_std_20)
+  target_compile_options(yuy2-test PRIVATE /W4 /permissive- /utf-8)
+  add_test(NAME yuy2-frame-packing COMMAND yuy2-test)
+endif()

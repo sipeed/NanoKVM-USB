@@ -15,6 +15,8 @@ import {
   captureDeviceAtom,
   captureModeAtom,
   deviceModalOpenAtom,
+  nativeRateAtom,
+  prefer60Atom,
   previewModeAtom,
   resolutionAtom,
   serialPortAtom,
@@ -51,6 +53,8 @@ export const App = () => {
   const setPasteState = useSetAtom(pasteStateAtom)
 
   const [resolution, setResolution] = useAtom(resolutionAtom)
+  const [prefer60, setPrefer60] = useAtom(prefer60Atom)
+  const [nativeRate, setNativeRate] = useAtom(nativeRateAtom)
   const [captureMode, setCaptureMode] = useAtom(captureModeAtom)
   const [captureDevice, setCaptureDevice] = useAtom(captureDeviceAtom)
   const [sharpness, setSharpness] = useAtom(sharpnessAtom)
@@ -162,6 +166,10 @@ export const App = () => {
         width: resolution.width,
         height: resolution.height,
         fps: fpsFor(resolution.width, resolution.height),
+        prefer60,
+        onNativeRate: (fps) => {
+          if (!cancelled) setNativeRate(fps)
+        },
         deviceName: captureDevice || undefined,
         sharpness,
         onError: (msg) => {
@@ -180,14 +188,21 @@ export const App = () => {
         if (!cancelled) setVideoState('connected')
       })
       .catch((err) => {
-        if (!cancelled) failCapture(err instanceof Error ? err.message : String(err))
+        if (cancelled) return
+        if (prefer60 && resolution.width === 1920 && resolution.height === 1080) {
+          message.warning(t('video.retry30'))
+          setPrefer60(false)
+          return
+        }
+        failCapture(err instanceof Error ? err.message : String(err))
       })
 
     return (): void => {
       cancelled = true
+      setNativeRate(undefined)
       void captureCamera.close()
     }
-  }, [captureMode, state, resolution, captureDevice, captureNonce])
+  }, [captureMode, state, resolution, captureDevice, captureNonce, prefer60])
 
   // Capture -> normal: the helper keeps the UVC device busy until stop()
   // finishes, so release it first and only then reopen the camera the user had
@@ -221,6 +236,8 @@ export const App = () => {
     }
   }, [captureMode, state])
 
+  // Default rate for push backends. A pull backend can opt into 60 fps
+  // with a single outstanding renderer frame and one overlapping read.
   // Uncompressed frames are structured-clone copied across processes; past
   // ~150 MB/s the copies crowd out input IPC on both event loops (1080p60 is
   // ~250 MB/s and keyboard/mouse go unresponsive). Highest fps within budget:
@@ -306,6 +323,19 @@ export const App = () => {
       maxHeight: shouldSwapDimensions ? '100vw' : '100%'
     }
 
+    if (nativeRate !== undefined) {
+      // Keep the drawing buffer and the mouse hit area at the same aspect.
+      // At 100% map one source pixel to one physical pixel, including on HiDPI.
+      const fit = shouldSwapDimensions ? 'min(100vh, 100vw * 16 / 9)' : 'min(100vw, 100vh * 16 / 9)'
+      return {
+        width: videoScale === 0 ? fit : (1920 * videoScale) / window.devicePixelRatio,
+        height: 'auto',
+        aspectRatio: '16 / 9',
+        flexShrink: 0,
+        transform: `rotate(${videoRotation}deg)`
+      }
+    }
+
     if (videoScale === 0) {
       return {
         ...baseStyle,
@@ -321,7 +351,7 @@ export const App = () => {
       objectFit: 'scale-down' as const,
       transform: `scale(${videoScale}) rotate(${videoRotation}deg)`
     }
-  }, [videoScale, videoRotation, shouldSwapDimensions])
+  }, [videoScale, videoRotation, shouldSwapDimensions, nativeRate])
 
   async function requestMediaPermissions(resolution?: Resolution): Promise<void> {
     try {

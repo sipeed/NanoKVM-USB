@@ -3,7 +3,13 @@ import { Select } from 'antd'
 import { useAtom, useAtomValue } from 'jotai'
 import { useTranslation } from 'react-i18next'
 
-import { resolutionAtom, videoDeviceIdAtom, videoStateAtom } from '@/jotai/device.ts'
+import {
+  captureModeAtom,
+  nativeRateAtom,
+  resolutionAtom,
+  videoDeviceIdAtom,
+  videoStateAtom
+} from '@/jotai/device.ts'
 import { camera } from '@/libs/media/camera'
 import * as storage from '@/libs/storage'
 import type { MediaDevice } from '@/types'
@@ -15,6 +21,8 @@ type VideoProps = {
 export const Video = ({ setErrMsg }: VideoProps) => {
   const { t } = useTranslation()
 
+  const captureMode = useAtomValue(captureModeAtom)
+  const nativeRate = useAtomValue(nativeRateAtom)
   const resolution = useAtomValue(resolutionAtom)
   const [videoDeviceId, setVideoDeviceId] = useAtom(videoDeviceIdAtom)
   const [videoState, setVideoState] = useAtom(videoStateAtom)
@@ -109,6 +117,16 @@ export const Video = ({ setErrMsg }: VideoProps) => {
     setVideoDeviceId(videoId)
     setVideoState('connected')
     storage.setVideoDevice(videoId)
+  }
+
+  if (captureMode) {
+    return (
+      <span>
+        {nativeRate
+          ? `YUY2 · 1920×1080 · ${Number(nativeRate.toFixed(2))} fps`
+          : t('video.capture')}
+      </span>
+    )
   }
 
   return (

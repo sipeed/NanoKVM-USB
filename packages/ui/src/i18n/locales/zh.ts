@@ -42,6 +42,7 @@ const zh = {
       scale: '缩放',
       customResolution: '自定义',
       capture: '无压缩（实验性）',
+      retry30: '无法以 60 fps 启动采集，正在以 30 fps 重试。',
       captureFailed: '无压缩采集失败',
       captureDevice: '采集设备',
       sharpness: '锐度',

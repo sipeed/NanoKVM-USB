@@ -33,6 +33,7 @@ const zh_tw = {
       resolution: '解析度',
       customResolution: '自訂',
       capture: '無壓縮（實驗性）',
+      retry30: '無法以 60 fps 啟動擷取，正在以 30 fps 重試。',
       captureFailed: '無壓縮擷取失敗',
       captureDevice: '擷取裝置',
       sharpness: '銳利度',

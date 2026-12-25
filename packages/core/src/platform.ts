@@ -30,6 +30,7 @@ export interface CaptureStartOptions {
   width: number
   height: number
   fps: number
+  prefer60?: boolean
   requestId?: number
 }
 

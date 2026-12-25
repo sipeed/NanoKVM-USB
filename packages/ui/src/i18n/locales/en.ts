@@ -44,6 +44,7 @@ const en = {
       scale: 'Scale',
       customResolution: 'Custom',
       capture: 'Uncompressed (exp.)',
+      retry30: 'Could not start capture at 60 fps. Retrying at 30 fps.',
       captureFailed: 'Uncompressed capture failed',
       captureDevice: 'Capture Device',
       sharpness: 'Sharpness',
