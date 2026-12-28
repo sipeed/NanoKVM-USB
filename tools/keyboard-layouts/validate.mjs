@@ -4,6 +4,8 @@ import { GENERATED_LAYOUTS } from '../../packages/ui/src/libs/keyboard/layouts.g
 
 const HID_MIN = 0x04
 const HID_MAX = 0x64
+// JIS uses HID International1 (0x87, _) and International3 (0x89, \ and |)
+const HID_INTERNATIONAL = new Set([0x87, 0x89])
 const errors = []
 const layoutIds = Object.keys(GENERATED_LAYOUTS)
 
@@ -20,7 +22,7 @@ for (const [id, layout] of Object.entries(GENERATED_LAYOUTS)) {
       errors.push(`${id}: ${JSON.stringify(char)} has no numeric HID code`)
       continue
     }
-    if (mapping.code < HID_MIN || mapping.code > HID_MAX) {
+    if ((mapping.code < HID_MIN || mapping.code > HID_MAX) && !HID_INTERNATIONAL.has(mapping.code)) {
       errors.push(`${id}: ${JSON.stringify(char)} HID code out of range: ${mapping.code}`)
     }
     for (const flag of ['shift', 'altGr', 'deadKey']) {
@@ -29,6 +31,13 @@ for (const [id, layout] of Object.entries(GENERATED_LAYOUTS)) {
       }
     }
   }
+}
+
+// JIS regression: jp must cover printable ASCII when present.
+const JP_PRINTABLE_ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i))
+if (GENERATED_LAYOUTS.jp) {
+  const jpMissing = JP_PRINTABLE_ASCII.filter((char) => !GENERATED_LAYOUTS.jp.map?.[char])
+  if (jpMissing.length > 0) errors.push("jp: missing printable ASCII: " + jpMissing.join(" "))
 }
 
 // Every printable ASCII character must exist in the US table (legacy behaviour).
